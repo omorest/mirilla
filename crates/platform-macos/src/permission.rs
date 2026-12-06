@@ -9,7 +9,14 @@ const REQUESTED_KEY: &std::ffi::CStr = c"ScreenRecordingPermissionRequested";
 
 #[link(name = "CoreGraphics", kind = "framework")]
 unsafe extern "C" {
+    fn CGPreflightScreenCaptureAccess() -> bool;
     fn CGRequestScreenCaptureAccess() -> bool;
+}
+
+/// Whether macOS currently lets this app record the screen. Never prompts.
+pub fn has_screen_capture_access() -> bool {
+    // SAFETY: plain C call without arguments.
+    unsafe { CGPreflightScreenCaptureAccess() }
 }
 
 /// Ask macOS for the screen recording permission. The first time, macOS shows its own
