@@ -15,5 +15,5 @@ Include what you found, how to reproduce it, the affected version and your macOS
 Examples of what counts:
 
 - Mirilla capturing anything outside the selected region, or while it's not sharing.
-- Data leaving the machine, or being written to disk (see [PRIVACY.md](PRIVACY.md)).
+- Data leaving the machine, or anything Mirilla captures being written to disk (see [PRIVACY.md](PRIVACY.md)).
 - Ways for another process to read or alter what Mirilla captures or shows.

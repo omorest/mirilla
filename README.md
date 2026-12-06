@@ -129,7 +129,7 @@ The UI, selection, rendering and flow stay untouched.
 
 ## Privacy
 
-Mirilla has no network access, no telemetry and writes nothing to disk. Details in [PRIVACY.md](PRIVACY.md).
+Mirilla has no network access and no telemetry, and never saves what it captures: the only thing it writes to disk is one yes/no preference. Details in [PRIVACY.md](PRIVACY.md).
 
 ## Contributing
 
