@@ -37,3 +37,7 @@ Never run `make build-release-installer` (or `scripts/build-release-installer.sh
 - If users will notice the change, add a line to [CHANGELOG.md](CHANGELOG.md) under **Unreleased**.
 - If a change affects what Mirilla stores or sends, update [PRIVACY.md](PRIVACY.md) in the same pull request: it must stay exactly true.
 - Fill in the pull request template honestly, including what was not tested.
+
+## Comments
+
+About the comments only write just the necessary.
