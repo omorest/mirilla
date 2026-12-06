@@ -16,6 +16,7 @@ Everything is done through `make`. Run `make` on its own to list the commands:
 
 | Command | What it does |
 |---|---|
+| `make setup` | Turn on the git hooks that check commit messages. Any other `make` command does it too. |
 | `make run` | Run Mirilla from source. |
 | `make test` | Run all tests. |
 | `make format` | Format the code. |
@@ -58,7 +59,7 @@ PRs are squash-merged, so the PR title becomes the commit message on `main`.
 
 ### Commit messages
 
-Use [Conventional Commits](https://www.conventionalcommits.org/); the changelog is generated from them with [git-cliff](https://git-cliff.org):
+Use [Conventional Commits](https://www.conventionalcommits.org/): `type: description` or `type(scope): description`. The changelog is generated from them with [git-cliff](https://git-cliff.org).
 
 ```
 feat: snap the region to a window
@@ -66,7 +67,12 @@ fix(toolbar): keep the menu inside the screen on secondary displays
 docs: explain the output window in the README
 ```
 
-Common types: `feat` (new feature), `fix` (bug fix), `perf`, `refactor`, `docs`, `test`, `ci`, `chore`. Add `!` (`feat!:`) for breaking changes.
+Types: `feat` (new feature), `fix` (bug fix), `perf`, `refactor`, `docs`, `test`, `ci`, `build`, `style`, `chore`. Add `!` (`feat!:`) for breaking changes.
+
+This is checked in two places, with the same rule ([`scripts/check-commit-message.sh`](scripts/check-commit-message.sh)):
+
+- **On your machine:** a git hook rejects a commit whose message doesn't follow the format. It is turned on the first time you run any `make` command (or `make setup`).
+- **In CI:** every commit of a pull request and its title are checked. The title matters most, because it becomes the commit on `main`.
 
 ## Code style
 
