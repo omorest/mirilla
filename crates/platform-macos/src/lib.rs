@@ -44,15 +44,20 @@ impl MacCapturer {
 
 fn map_err(e: SCError) -> CaptureError {
     let msg = e.to_string();
-    let lower = msg.to_lowercase();
-    if ["permission", "denied", "declined", "not authorized", "tcc"]
-        .iter()
-        .any(|k| lower.contains(k))
-    {
+    // Ask macOS rather than trust the wording of the error, which is not a stable API.
+    // The wording stays as a fallback in case the answer is stale.
+    if !permission::has_screen_capture_access() || mentions_permission(&msg) {
         CaptureError::PermissionDenied(msg)
     } else {
         CaptureError::Backend(msg)
     }
+}
+
+fn mentions_permission(msg: &str) -> bool {
+    let lower = msg.to_lowercase();
+    ["permission", "denied", "declined", "not authorized", "tcc"]
+        .iter()
+        .any(|k| lower.contains(k))
 }
 
 fn shareable_content() -> Result<SCShareableContent, CaptureError> {
