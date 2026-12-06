@@ -18,3 +18,4 @@ First public version (0.1.0, macOS 14+).
 - Rounded, anti-aliased selection, sharing border and menu, with [Lucide](https://lucide.dev) icons.
 - A native dialog when Mirilla can't start, with a shortcut to System Settings if screen recording permission is missing.
 - An app icon (light and dark on macOS 26), `make build-dev-app` to build "Mirilla Dev.app" for trying changes, and `make build-release-installer` to build the signed, notarized `.dmg`.
+- A warning when something goes wrong while sharing without stopping it (drawings not reaching the call, the region not updating, the editor not opening), shown once per problem.

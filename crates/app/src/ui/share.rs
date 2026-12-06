@@ -90,6 +90,16 @@ pub struct ShareView {
     session: Option<Box<dyn CaptureSession>>,
     last_capture_update: Instant,
     capture_dirty: bool,
+    /// Problems already shown to the user, indexed by [`Problem`].
+    warned: [bool; 3],
+}
+
+/// Something that went wrong while sharing without stopping it.
+#[derive(Clone, Copy)]
+enum Problem {
+    Editor,
+    Drawing,
+    Region,
 }
 
 impl ShareView {
@@ -154,6 +164,7 @@ impl ShareView {
             session: None,
             last_capture_update: Instant::now(),
             capture_dirty: false,
+            warned: [false; 3],
         };
         view.place_borders();
         view.place_toolbar();
@@ -259,7 +270,7 @@ impl ShareView {
                         &self.config,
                     ) {
                         Ok(e) => self.editor = Some(e),
-                        Err(e) => eprintln!("could not open the editor: {e}"),
+                        Err(e) => self.warn(Problem::Editor, &*e),
                     },
                 }
             }
@@ -308,7 +319,7 @@ impl ShareView {
         };
         match session.set_visible_windows(&[id]) {
             Ok(()) => self.draw_captured = true,
-            Err(e) => eprintln!("drawings won't be visible in the call: {e}"),
+            Err(e) => self.warn(Problem::Drawing, &e),
         }
     }
 
@@ -374,10 +385,34 @@ impl ShareView {
         if let Some(session) = &mut self.session
             && let Err(e) = session.set_region(self.region)
         {
-            eprintln!("could not update the captured region: {e}");
+            self.warn(Problem::Region, &e);
         }
         self.capture_dirty = false;
         self.last_capture_update = Instant::now();
+    }
+
+    /// Tell the user, once per kind: started from Finder there is no terminal to read.
+    fn warn(&mut self, problem: Problem, detail: &dyn std::fmt::Display) {
+        let (title, message) = match problem {
+            Problem::Editor => (
+                "Move and resize are not available",
+                "Mirilla couldn't open the region editor.",
+            ),
+            Problem::Drawing => (
+                "Your drawings may not be visible in the call",
+                "Mirilla couldn't add the drawing layer to what it shares.",
+            ),
+            Problem::Region => (
+                "The shared region could not be updated",
+                "The call may still see the previous region. If it doesn't match the violet border, stop sharing and start again.",
+            ),
+        };
+        eprintln!("warning: {title}: {detail}");
+        let seen = &mut self.warned[problem as usize];
+        if !*seen {
+            *seen = true;
+            platform::show_warning(title, &format!("{message}\n\n({detail})"));
+        }
     }
 
     fn global(&self, r: Rect) -> Rect {

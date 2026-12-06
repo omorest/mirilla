@@ -101,3 +101,8 @@ pub fn show_error(title: &str, message: &str, permission: bool) {
             .status();
     }
 }
+
+/// Native warning that doesn't block: the app keeps running while it is on screen.
+pub fn show_warning(title: &str, message: &str) {
+    mirilla_platform_macos::dialog::notice(title, message);
+}

@@ -33,6 +33,17 @@ unsafe extern "C" {
         other_button_title: *const c_void,
         response_flags: *mut usize,
     ) -> i32;
+
+    fn CFUserNotificationDisplayNotice(
+        timeout: f64,
+        flags: usize,
+        icon_url: *const c_void,
+        sound_url: *const c_void,
+        localization_url: *const c_void,
+        alert_header: *const c_void,
+        alert_message: *const c_void,
+        default_button_title: *const c_void,
+    ) -> i32;
 }
 
 /// Autoreleased `NSString` (toll-free bridged to `CFStringRef`), or null on failure.
@@ -76,4 +87,23 @@ pub fn alert(title: &str, message: &str, buttons: &[&str]) -> usize {
             clicked.min(last)
         }
     })
+}
+
+/// Show an alert and return at once, without waiting for the user to dismiss it.
+pub fn notice(title: &str, message: &str) {
+    autoreleasepool(|_| {
+        // SAFETY: both strings are live autoreleased NSStrings; null means "none".
+        unsafe {
+            CFUserNotificationDisplayNotice(
+                0.0,
+                CAUTION_ALERT_LEVEL,
+                std::ptr::null(),
+                std::ptr::null(),
+                std::ptr::null(),
+                ns_string(title),
+                ns_string(message),
+                std::ptr::null(),
+            );
+        }
+    });
 }
