@@ -31,6 +31,7 @@ fn main() {
     };
     let mut app = App::new(platform::capturer(), config, event_loop.create_proxy());
     let result = event_loop.run_app(&mut app);
+    let failure = app.take_failure();
     // Close our windows (the overlay covers the whole screen) before any error dialog.
     drop(app);
     if let Err(e) = result {
@@ -38,7 +39,7 @@ fn main() {
         platform::show_error("Mirilla could not start", &e.to_string(), false);
         std::process::exit(1);
     }
-    if let Some(failure) = app::take_failure() {
+    if let Some(failure) = failure {
         if failure.permission {
             // The first time, the OS shows its own prompt: don't put ours next to it.
             if platform::os_prompts_for_permission() {
