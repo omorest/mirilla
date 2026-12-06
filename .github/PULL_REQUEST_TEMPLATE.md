@@ -8,7 +8,7 @@
 
 ## Checklist
 
-- [ ] `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo test --workspace` pass
+- [ ] `make check` passes (formatting, Clippy and tests)
 - [ ] New logic in `mirilla-core` has tests
 - [ ] `CHANGELOG.md` updated under **Unreleased** (if users will notice the change)
 - [ ] The PR title follows [Conventional Commits](https://www.conventionalcommits.org/) (`feat: ...`, `fix: ...`)
