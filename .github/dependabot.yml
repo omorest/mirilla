@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # resvg re-exports tiny-skia's types: they must always move together.
+      rendering:
+        patterns: ["resvg", "usvg", "tiny-skia"]
+      # One PR for all minor/patch bumps instead of one per crate.
+      cargo-minor:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "ci"

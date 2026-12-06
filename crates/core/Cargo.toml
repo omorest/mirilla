@@ -1,0 +1,18 @@
+[package]
+name = "mirilla-core"
+description = "Platform-independent logic: geometry, selection, frames, rendering and the capture traits every OS backend implements."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+raw-window-handle = "0.6"
+resvg = { version = "0.50", default-features = false }
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
+
+[dev-dependencies]
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd", "png-format"] }

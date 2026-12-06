@@ -1,0 +1,22 @@
+[package]
+name = "mirilla"
+description = "Share just a region of your screen in any video-call app."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "mirilla"
+path = "src/main.rs"
+
+[dependencies]
+mirilla-core.workspace = true
+winit = "0.30"
+softbuffer = "0.4"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+mirilla-platform-macos.workspace = true

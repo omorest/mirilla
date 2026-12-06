@@ -1,0 +1,67 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please check the [open issues](https://github.com/omorest/mirilla/issues) first.
+        For security problems, use [private reporting](https://github.com/omorest/mirilla/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Screenshots or recordings help a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start Mirilla
+        2. Select a region and press ✓
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mirilla version
+      description: From the release you downloaded, or the commit if you built it yourself.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: macOS 15.2
+    validations:
+      required: true
+  - type: dropdown
+    id: chip
+    attributes:
+      label: Chip
+      options: [Apple Silicon, Intel, Not applicable]
+    validations:
+      required: true
+  - type: input
+    id: call-app
+    attributes:
+      label: Video-call app
+      description: Where you were sharing, if relevant.
+      placeholder: Google Meet in Chrome, Zoom, Teams...
+  - type: dropdown
+    id: monitors
+    attributes:
+      label: Monitors
+      options: ["One", "Several (sharing on the main one)", "Several (sharing on another one)"]
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Terminal output
+      description: If you ran Mirilla from a terminal, paste anything it printed.
+      render: text
