@@ -1,0 +1,74 @@
+# Architecture
+
+How Mirilla is built, for people working on the code. To set up and run it, see [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Layout
+
+```
+crates/
+├── core/              mirilla-core — shared logic, NO operating-system dependencies
+│   ├── capture.rs     ScreenCapturer / CaptureSession traits (the contract for each OS)
+│   ├── geometry.rs    Rect, points↔pixels (Retina), letterboxing, window placement, border
+│   ├── selection.rs   editable rectangle: move, resize, redraw, confirm
+│   ├── toolbar.rs     floating menu: state, layout, hit-testing, placement
+│   ├── annotate.rs    drawings: strokes, undo, clear, fading, rasterising (tiny-skia)
+│   ├── frame.rs       BGRA frames + LatestFrame (capture → UI mailbox, 1-frame latency)
+│   ├── render.rs      software rendering (overlay, menu, scaling)
+│   ├── vector.rs      anti-aliased shapes and icons (tiny-skia + resvg)
+│   └── config.rs      ShareConfig (fps, colours, sizes, pen, fade delay…)
+│
+├── platform-macos/    mirilla-platform-macos — ScreenCapturer on top of ScreenCaptureKit
+│
+└── app/               mirilla (binary) — UI with winit + softbuffer, the same on every OS
+    ├── app.rs         flow: Loading → Selecting → Sharing
+    ├── ui/            selection overlay, floating menu, editor, drawing layer, output window, border
+    ├── platform/      the ONLY place that knows which OS we're on (macos.rs, unsupported.rs)
+    └── assets/icon/   app icon: Mirilla.icon (light and dark, macOS 26+) and Mirilla.icns (macOS 14–15)
+```
+
+**The rule:** `core` never imports anything OS-specific, and the app only talks to `dyn ScreenCapturer`. Logic that can be tested without a window (geometry, hit-testing, state machines, rendering into buffers) belongs in `core`, with tests.
+
+## The shared window
+
+Mirilla shows the captured region in its own window, titled "Mirilla — share this window", and that window is what you share in the call. It is parked off-screen, with 2 px visible at the left edge, which is enough for Meet, Teams and Zoom to list and capture it.
+
+## Why it's fast
+
+- **Cropping in the compositor:** ScreenCaptureKit receives the region (`sourceRect`) and only delivers those pixels, never the whole screen.
+- **Zero-copy on macOS:** each frame arrives as an IOSurface (GPU memory) that is handed straight to the output window's `CALayer`; the CPU never touches a pixel (~1% CPU while sharing). This goes through `FrameOutput::Window`; backends without it use `FrameOutput::Pixels`.
+- **Portable CPU path:** the backend hands pixels to the core with a single copy into a mailbox; if the UI falls behind, old frames are overwritten instead of queued.
+- **Full quality:** the shared window matches the region 1:1 at Retina resolution, captured in sRGB.
+- **No hall-of-mirrors:** Mirilla's own windows are excluded from the capture, except the drawing layer so the call sees your annotations.
+- **Small:** a ~3 MB binary.
+
+## Debugging switches
+
+Environment variables read at startup:
+
+| Variable | Effect |
+|---|---|
+| `MIRILLA_SHOW_OUTPUT=1` | Keep the shared window visible instead of parking it off-screen. |
+| `MIRILLA_RENDER=cpu` | Force the portable CPU path instead of zero-copy, to compare them. |
+
+For example: `MIRILLA_SHOW_OUTPUT=1 make run`.
+
+## The app bundle
+
+`scripts/build-app.sh` wraps the binary in a macOS app, in two variants that macOS treats as different apps:
+
+| Variant | App | Bundle identifier | Built by |
+|---|---|---|---|
+| `dev` | Mirilla Dev | `io.github.omorest.mirilla.dev` | `make build-dev-app` |
+| `release` | Mirilla | `io.github.omorest.mirilla` | `make build-release-installer` |
+
+macOS ties the screen recording permission to the bundle identifier *and* the code signature. A locally built "Mirilla" would clash with a downloaded one signed by someone else: the permission would show as granted but not be honoured. As separate apps, the two can be installed side by side. The signing rules are described at the top of the script.
+
+## Adding Windows or Linux
+
+1. Create `crates/platform-windows` (or `platform-linux`) implementing `mirilla_core::ScreenCapturer`:
+   - Windows: Windows Graphics Capture (e.g. the `windows-capture` crate).
+   - Linux: PipeWire through xdg-desktop-portal (Wayland) or XShm (X11).
+2. Add `crates/app/src/platform/windows.rs` with the same functions as `macos.rs`; the list is at the top of [`crates/app/src/platform/mod.rs`](../crates/app/src/platform/mod.rs).
+3. Add the dependency under `[target.'cfg(target_os = "windows")'.dependencies]` in `crates/app/Cargo.toml`.
+
+The UI, selection, rendering and flow stay untouched.

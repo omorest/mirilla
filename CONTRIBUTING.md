@@ -8,20 +8,32 @@ Thanks for your interest! Mirilla is a personal project maintained in spare time
 - **Features and larger changes:** open an issue (or a discussion) first, so we can agree on the approach before you spend time on it. Mirilla tries to stay small and focused, so not every idea will fit.
 - Issues labelled `good first issue` are a good entry point; `help wanted` ones are welcome contributions.
 
-## Building
+## Getting started
 
-Requirements: the Rust toolchain pinned in [`rust-toolchain.toml`](rust-toolchain.toml) (installed automatically by [rustup](https://rustup.rs)) and, on macOS, macOS 14 or later.
+You need a Mac with macOS 14 or later and [rustup](https://rustup.rs); the Rust version pinned in [`rust-toolchain.toml`](rust-toolchain.toml) installs itself on the first build.
 
-```sh
-cargo run --release                                     # run the app
-cargo test --workspace                                  # all tests
-cargo run -p mirilla-platform-macos --example probe     # check capture without UI
-cargo run -p mirilla-core --example preview -- out.png  # render the UI to a PNG
-```
+Everything is done through `make`. Run `make` on its own to list the commands:
 
-The first run asks for screen recording permission for your terminal or editor; see the [README](README.md#running-macos-14).
+| Command | What it does |
+|---|---|
+| `make run` | Run Mirilla from source. |
+| `make test` | Run all tests. |
+| `make format` | Format the code. |
+| `make lint` | Check formatting and run Clippy, as CI does. |
+| `make check` | `lint` and `test`: run it before opening a pull request. |
+| `make check-capture` | Check that screen capture works, without any UI. |
+| `make render-ui-preview` | Draw the UI (menu, selection, a sample drawing) to `target/ui-preview.png`. |
+| `make build-dev-app` | Build "Mirilla Dev.app", to try your changes as a real app. |
 
-## Project layout
+The first time you use `make run`, macOS asks for the screen recording permission for the app you ran it from (Terminal, iTerm, VS Code…): turn that app on in **System Settings → Privacy & Security → Screen & System Audio Recording** and restart it.
+
+### Trying your changes as a real app
+
+`make build-dev-app` creates `target/dist/Mirilla Dev.app`. Open it like any app: it has its own icon and asks for the permission under its own name, not your terminal's. It is a separate app from the published "Mirilla", so you can keep both installed.
+
+It is signed with a certificate from your keychain if you have one. Without one it still works, but macOS asks for the permission again after every build.
+
+## How the code is organised
 
 ```
 crates/core/            shared logic, no OS dependencies (geometry, selection, menu, drawing, rendering)
@@ -30,20 +42,15 @@ crates/app/             the binary: windows and event loop (winit + softbuffer)
 crates/app/src/platform the only place that knows which OS it runs on
 ```
 
-The main rule: **`core` never depends on anything OS-specific.** Logic that can be tested without a window (geometry, hit-testing, state machines, rendering into buffers) belongs in `core`, with tests. See [Adding Windows or Linux](README.md#adding-windows-or-linux) to port Mirilla to another OS.
+The main rule: **`core` never depends on anything OS-specific.** Logic that can be tested without a window belongs in `core`, with tests.
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the details: each module, why Mirilla is fast, the debugging switches and how to port it to Windows or Linux.
 
 ## Pull requests
 
 1. Fork the repository and create a branch (`feat/snap-to-window`, `fix/menu-offscreen`…).
 2. Keep PRs focused: one change per PR is easier to review.
-3. Before pushing, make sure these pass. CI runs them on Linux, which doesn't build the macOS-specific code, so run them on a Mac if you touched it:
-
-   ```sh
-   cargo fmt --all
-   cargo clippy --workspace --all-targets -- -D warnings
-   cargo test --workspace
-   ```
-
+3. Before pushing, run `make check` (and `make format` if it complains about formatting). CI runs on Linux, which doesn't build the macOS-specific code, so this local run is what covers it.
 4. Add tests for new logic in `core`, and update the [CHANGELOG](CHANGELOG.md) under **Unreleased** if users will notice the change.
 5. For UI changes, include a screenshot or short recording in the PR.
 
