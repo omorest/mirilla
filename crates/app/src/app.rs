@@ -1,6 +1,6 @@
 //! Application flow: Loading → Selecting → Sharing (→ Selecting again on "R").
 
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use mirilla_core::{
     CaptureError, CaptureRequest, DisplayInfo, Frame, Rect, ScreenCapturer, ShareConfig,
@@ -35,6 +35,8 @@ pub struct App {
     phase: Phase,
     /// Last shared region, offered again when reselecting.
     last_region: Option<Rect>,
+    /// Why the app is exiting, if it is because of an error.
+    failure: Option<Failure>,
 }
 
 impl App {
@@ -49,7 +51,39 @@ impl App {
             proxy,
             phase: Phase::Starting,
             last_region: None,
+            failure: None,
         }
+    }
+
+    /// The error that made the app exit, for `main` to report once the windows are gone.
+    pub fn take_failure(&mut self) -> Option<Failure> {
+        self.failure.take()
+    }
+
+    fn fail(&mut self, event_loop: &ActiveEventLoop, msg: &str) {
+        eprintln!("error: {msg}");
+        self.exit_with(event_loop, msg.to_owned(), false);
+    }
+
+    fn fail_capture(&mut self, event_loop: &ActiveEventLoop, e: CaptureError) {
+        eprintln!("error: {e}");
+        if !platform::PERMISSION_HINT.is_empty() {
+            eprintln!(
+                "\nIf this is a permissions problem:\n  {}",
+                platform::PERMISSION_HINT
+            );
+        }
+        let permission = matches!(e, CaptureError::PermissionDenied(_));
+        self.exit_with(event_loop, e.to_string(), permission);
+    }
+
+    fn exit_with(&mut self, event_loop: &ActiveEventLoop, message: String, permission: bool) {
+        // Keep the first error: later ones are usually its consequences.
+        self.failure.get_or_insert(Failure {
+            message,
+            permission,
+        });
+        event_loop.exit();
     }
 
     /// Close whatever is open and take a fresh screenshot off the UI thread.
@@ -77,11 +111,11 @@ impl App {
         let view = ShareView::new(event_loop, &display, region, direct, notify, &self.config);
         let mut view = match view {
             Ok(v) => v,
-            Err(e) => return fail(event_loop, &format!("could not create windows: {e}")),
+            Err(e) => return self.fail(event_loop, &format!("could not create windows: {e}")),
         };
         let output = match view.frame_output() {
             Ok(o) => o,
-            Err(e) => return fail(event_loop, &format!("no native window handle: {e}")),
+            Err(e) => return self.fail(event_loop, &format!("no native window handle: {e}")),
         };
         let request = CaptureRequest {
             display: display.id,
@@ -91,7 +125,7 @@ impl App {
         };
         match self.capturer.start(request, output) {
             Ok(session) => view.attach(session),
-            Err(e) => return fail_capture(event_loop, e),
+            Err(e) => return self.fail_capture(event_loop, e),
         }
         println!(
             "Sharing {}x{} pt at ({}, {}) [{}]. In your call, share the window \"{OUTPUT_TITLE}\".\n  Use the floating ⋯ menu next to the region to move, resize or stop.",
@@ -140,7 +174,7 @@ impl ApplicationHandler<AppEvent> for App {
                     view.frame_ready();
                 }
             }
-            AppEvent::ScreenshotReady(Err(e)) => fail_capture(event_loop, e),
+            AppEvent::ScreenshotReady(Err(e)) => self.fail_capture(event_loop, e),
             AppEvent::ScreenshotReady(Ok((display, shot))) => {
                 if !matches!(self.phase, Phase::Loading) {
                     return;
@@ -152,7 +186,7 @@ impl ApplicationHandler<AppEvent> for App {
                         );
                         self.phase = Phase::Selecting(Box::new(o));
                     }
-                    Err(e) => fail(
+                    Err(e) => self.fail(
                         event_loop,
                         &format!("could not open the selection overlay: {e}"),
                     ),
@@ -186,43 +220,4 @@ pub struct Failure {
     pub message: String,
     /// Screen recording permission is missing (the fix is in System Settings).
     pub permission: bool,
-}
-
-/// Set when the app exits because of an error, so `main` can tell the user and return a
-/// non-zero code. The dialog is shown there, once the event loop and our windows are gone.
-static FAILURE: Mutex<Option<Failure>> = Mutex::new(None);
-
-pub fn take_failure() -> Option<Failure> {
-    FAILURE.lock().ok()?.take()
-}
-
-fn record_failure(message: String, permission: bool) {
-    if let Ok(mut slot) = FAILURE.lock() {
-        // Keep the first error: later ones are usually its consequences.
-        slot.get_or_insert(Failure {
-            message,
-            permission,
-        });
-    }
-}
-
-fn fail(event_loop: &ActiveEventLoop, msg: &str) {
-    record_failure(msg.to_owned(), false);
-    eprintln!("error: {msg}");
-    event_loop.exit();
-}
-
-fn fail_capture(event_loop: &ActiveEventLoop, e: CaptureError) {
-    record_failure(
-        e.to_string(),
-        matches!(e, CaptureError::PermissionDenied(_)),
-    );
-    eprintln!("error: {e}");
-    if !platform::PERMISSION_HINT.is_empty() {
-        eprintln!(
-            "\nIf this is a permissions problem:\n  {}",
-            platform::PERMISSION_HINT
-        );
-    }
-    event_loop.exit();
 }
