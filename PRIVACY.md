@@ -6,13 +6,13 @@ Mirilla records your screen, so here is exactly what it does with it.
 
 - Captures **only the region you select**, and only **while you are sharing**. Before you confirm a region, it takes a single screenshot of the display to show the selection overlay; that image stays in memory.
 - Shows the captured region in its own window ("Mirilla — share this window"). Your video-call app is what sends that window to other people, and only if you choose to share it there.
-- Keeps everything **in memory**. When you stop sharing, it's gone.
+- Keeps everything it captures **in memory**. When you stop sharing, it's gone.
 
 ## What Mirilla does not do
 
 - **No network access.** Mirilla never connects to the internet: no servers, no accounts, no update checks.
 - **No telemetry, analytics or crash reporting.**
-- **Nothing is written to disk**: no recordings, screenshots, logs or settings files.
+- **No recordings, screenshots or logs are written to disk.** The only thing Mirilla saves is one yes/no preference, through the standard macOS preferences: whether it has already asked for the screen recording permission, so it doesn't show its own dialog next to the macOS prompt.
 - **No input monitoring.** It only receives mouse and keyboard events for its own windows (the selection, the floating menu and the drawing layer), like any app.
 
 ## Permissions
