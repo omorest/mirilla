@@ -1,0 +1,4 @@
+#!/bin/sh
+# Rejects a commit whose message doesn't follow Conventional Commits.
+# Enabled by `make setup` (and by any other `make` command). Skip once with `git commit --no-verify`.
+exec "$(git rev-parse --show-toplevel)/scripts/check-commit-message.sh" --file "$1"

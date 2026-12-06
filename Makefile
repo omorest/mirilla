@@ -1,10 +1,17 @@
 # Shortcuts for the commands in README.md and CONTRIBUTING.md. Run `make` to list them.
 
 .DEFAULT_GOAL := help
-.PHONY: help run test format lint check check-capture render-ui-preview build-dev-app build-release-installer clean
+
+# Any `make` command turns on the repository's git hooks (.githooks), so commit messages
+# are checked on your machine before they reach CI. It only sets a setting of this clone.
+_ := $(shell git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks)
+.PHONY: help setup run test format lint check check-capture render-ui-preview build-dev-app build-release-installer clean
 
 help: ## List the available commands
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / { printf "  make %-24s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+
+setup: ## Turn on the git hooks that check commit messages (any make command does it too)
+	@echo "Git hooks enabled: commit messages are checked against Conventional Commits."
 
 run: ## Run Mirilla from source
 	cargo run --release
