@@ -59,6 +59,7 @@ Run `make` to see the other commands. [CONTRIBUTING.md](CONTRIBUTING.md) explain
 - [x] App with its own icon and a signed, notarized installer
 - [ ] Multiple monitors (currently the main display)
 - [ ] Menu bar icon and global shortcut
+- [ ] Keep notifications out of what you share
 - [ ] Intel Macs
 - [ ] Windows and Linux
 
