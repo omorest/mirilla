@@ -6,7 +6,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
-First public version (0.1.0, macOS 14+).
+## [0.1.0] - 2026-12-07
+
+First public version. For macOS 14 or later, on Apple Silicon.
 
 ### Added
 
@@ -17,5 +19,5 @@ First public version (0.1.0, macOS 14+).
 - Draw over the region, visible to everyone in the call, with undo and clear. Strokes fade out after 10 s by default, or stay until cleared.
 - Rounded, anti-aliased selection, sharing border and menu, with [Lucide](https://lucide.dev) icons.
 - A native dialog when Mirilla can't start, with a shortcut to System Settings if screen recording permission is missing.
-- An app icon (light and dark on macOS 26), `make build-dev-app` to build "Mirilla Dev.app" for trying changes, and `make build-release-installer` to build the signed, notarized `.dmg`.
+- A signed, notarized app with its own icon (light and dark on macOS 26), installed from a `.dmg`.
 - A warning when something goes wrong while sharing without stopping it (drawings not reaching the call, the region not updating, the editor not opening), shown once per problem.
