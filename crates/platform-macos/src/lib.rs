@@ -215,7 +215,6 @@ impl ScreenCapturer for MacCapturer {
             stream,
             request,
             scale,
-            running: true,
         }))
     }
 }
@@ -261,7 +260,6 @@ struct MacSession {
     stream: SCStream,
     request: CaptureRequest,
     scale: f64,
-    running: bool,
 }
 
 impl CaptureSession for MacSession {
@@ -278,16 +276,10 @@ impl CaptureSession for MacSession {
         let filter = filter_excluding_self(&content, &display, ids)?;
         self.stream.update_content_filter(&filter).map_err(map_err)
     }
-
-    fn stop(&mut self) {
-        if std::mem::take(&mut self.running) {
-            let _ = self.stream.stop_capture();
-        }
-    }
 }
 
 impl Drop for MacSession {
     fn drop(&mut self) {
-        self.stop();
+        let _ = self.stream.stop_capture();
     }
 }
