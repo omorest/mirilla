@@ -23,12 +23,20 @@ jobs:
       - run: rustup toolchain install # from rust-toolchain.toml
       - run: cargo fmt --all --check
 
-  # Linux builds the whole workspace (the app falls back to platform/unsupported.rs);
-  # only the macOS-specific code is left to local builds, since GitHub's macOS runners
-  # are often unavailable.
+  # Linux builds the app with platform/unsupported.rs; macOS builds the real thing
+  # (platform/macos). Neither can open windows or record the screen, so this checks that
+  # the code compiles and the tests pass, not that the app works.
   check:
-    name: Clippy and tests
-    runs-on: ubuntu-latest
+    name: Clippy and tests (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-latest
+          - name: macOS
+            os: macos-latest
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install # from rust-toolchain.toml
