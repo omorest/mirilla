@@ -23,6 +23,6 @@ Mirilla records your screen, so here is exactly what it does with it.
 
 ## Verifying it
 
-Mirilla is open source: everything above can be checked in the code. Screen capture lives in [`crates/platform-macos`](crates/platform-macos), and the app has no networking dependencies (see [`Cargo.lock`](Cargo.lock)).
+Mirilla is open source: everything above can be checked in the code. Screen capture lives in [`crates/app/src/platform/macos`](crates/app/src/platform/macos), and the app has no networking dependencies (see [`Cargo.lock`](Cargo.lock)).
 
 If you find anything that contradicts this document, please report it as described in [SECURITY.md](SECURITY.md).

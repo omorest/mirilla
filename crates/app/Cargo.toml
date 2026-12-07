@@ -9,6 +9,10 @@ repository.workspace = true
 authors.workspace = true
 publish = false
 
+[lib]
+name = "mirilla_app"
+path = "src/lib.rs"
+
 [[bin]]
 name = "mirilla"
 path = "src/main.rs"
@@ -19,4 +23,8 @@ winit = "0.30"
 softbuffer = "0.4"
 
 [target.'cfg(target_os = "macos")'.dependencies]
-mirilla-platform-macos.workspace = true
+screencapturekit = { version = "12", features = ["macos_14_0"] }
+objc2 = "0.6"
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFCGTypes", "objc2"] }
+objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "objc2", "CGImage", "CGColorSpace", "CGDataProvider"] }
+objc2-quartz-core = { version = "0.3", default-features = false, features = ["std", "CALayer", "CATransaction", "objc2-core-foundation"] }

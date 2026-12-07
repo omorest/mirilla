@@ -1,19 +1,13 @@
 //! Mirilla: share only a region of your screen in any video-call app.
-//!
-//! Layout:
-//! - `mirilla-core`        – OS-independent logic (geometry, selection, frames, rendering, traits).
-//! - `mirilla-platform-*`  – one capture backend per OS (only macOS for now).
-//! - this crate          – UI (winit + softbuffer) and wiring; OS specifics live in `platform/`.
 
-mod app;
-mod platform;
-mod ui;
+#![forbid(unsafe_code)]
 
 use mirilla_core::ShareConfig;
 use mirilla_core::flow::ExitReport;
 use winit::event_loop::EventLoop;
 
-use app::{App, AppEvent};
+use mirilla_app::app::{App, AppEvent};
+use mirilla_app::platform;
 
 fn main() {
     let event_loop = match EventLoop::<AppEvent>::with_user_event().build() {

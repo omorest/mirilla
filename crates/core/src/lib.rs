@@ -15,8 +15,9 @@
 //! - [`config`]: user-tunable settings.
 //!
 //! This crate has **no OS or UI dependencies** (only `raw-window-handle`, a plain enum of
-//! native window handles): a new platform only needs to implement
-//! `ScreenCapturer` in its own `mirilla-platform-*` crate.
+//! native window handles): a new platform only needs to implement `ScreenCapturer`.
+
+#![forbid(unsafe_code)]
 
 pub mod annotate;
 pub mod capture;

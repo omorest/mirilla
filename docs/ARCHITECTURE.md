@@ -19,14 +19,18 @@ crates/
 │   ├── vector.rs      anti-aliased shapes and icons (tiny-skia + resvg)
 │   └── config.rs      ShareConfig (fps, colours, sizes, pen, fade delay…)
 │
-├── platform-macos/    mirilla-platform-macos — ScreenCapturer on top of ScreenCaptureKit
-│
-└── app/               mirilla (binary) — UI with winit + softbuffer, the same on every OS
+└── app/               mirilla — the windows (winit + softbuffer) and the code for each OS
     ├── app.rs         runs what `flow.rs` decides: screenshot, selection overlay, sharing windows
     ├── ui/            selection overlay, floating menu, editor, drawing layer, output window, border
-    ├── platform/      the ONLY place that knows which OS we're on (macos.rs, unsupported.rs)
+    ├── platform/      the ONLY place that knows which OS we're on
+    │   ├── mod.rs         picks one of the two below when compiling
+    │   ├── macos/         everything that talks to macOS: capture (ScreenCaptureKit), dialogs,
+    │   │                  permission, window tweaks. The only code allowed to use `unsafe`
+    │   └── unsupported.rs the same functions doing nothing, so the app builds elsewhere
     └── assets/icon/   app icon: Mirilla.icon (light and dark, macOS 26+) and Mirilla.icns (macOS 14–15)
 ```
+
+Two pieces: `core` is *what Mirilla does* and `app` is *how it is shown and connected to the system*. The rest of the app calls `platform::something()` and never knows which OS answers.
 
 **The rule:** `core` never imports anything OS-specific, and the app only talks to `dyn ScreenCapturer`. Decisions live in `core` too: the app reports what happens as inputs and carries out the effects it gets back, without keeping state of its own. `flow.rs` does this for the app's phases and `session.rs` for everything that happens while sharing. Logic that can be tested without a window (geometry, hit-testing, state machines, rendering into buffers) belongs in `core`, with tests.
 
@@ -67,10 +71,11 @@ macOS ties the screen recording permission to the bundle identifier *and* the co
 
 ## Adding Windows or Linux
 
-1. Create `crates/platform-windows` (or `platform-linux`) implementing `mirilla_core::ScreenCapturer`:
+1. Add a folder `crates/app/src/platform/windows/` (or `linux/`) next to `macos/`, and select it in [`platform/mod.rs`](../crates/app/src/platform/mod.rs).
+2. In it, implement `mirilla_core::ScreenCapturer`:
    - Windows: Windows Graphics Capture (e.g. the `windows-capture` crate).
    - Linux: PipeWire through xdg-desktop-portal (Wayland) or XShm (X11).
-2. Add `crates/app/src/platform/windows.rs` with the same functions as `macos.rs`; the list is at the top of [`crates/app/src/platform/mod.rs`](../crates/app/src/platform/mod.rs).
-3. Add the dependency under `[target.'cfg(target_os = "windows")'.dependencies]` in `crates/app/Cargo.toml`.
+3. Provide the same functions as `macos/mod.rs`; the list is at the top of `platform/mod.rs`.
+4. Add its dependencies under `[target.'cfg(target_os = "windows")'.dependencies]` in `crates/app/Cargo.toml`.
 
 The UI, selection, rendering and flow stay untouched.

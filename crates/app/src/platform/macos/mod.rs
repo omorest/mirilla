@@ -1,7 +1,21 @@
+//! Everything that talks to macOS: screen capture, native dialogs, the screen recording
+//! permission and the window tweaks winit can't express. The only place in the app where
+//! `unsafe` is allowed.
+
+#![allow(unsafe_code)]
+
+mod capture;
+mod dialog;
+mod image_layer;
+mod permission;
+mod present;
+mod window_fx;
+
+use capture::MacCapturer;
+use image_layer::ImageLayer;
 use std::sync::Arc;
 
 use mirilla_core::ScreenCapturer;
-use mirilla_platform_macos::MacCapturer;
 use winit::platform::macos::{WindowAttributesExtMacOS, WindowExtMacOS};
 use winit::raw_window_handle::HasWindowHandle;
 use winit::window::{Window, WindowAttributes};
@@ -27,35 +41,35 @@ pub fn indicator_attributes(attrs: WindowAttributes) -> WindowAttributes {
 /// Whole-window opacity (translucent region editor).
 pub fn set_window_alpha(window: &Window, alpha: f64) {
     if let Ok(h) = window.window_handle() {
-        mirilla_platform_macos::window_fx::set_window_alpha(h.as_raw(), alpha);
+        window_fx::set_window_alpha(h.as_raw(), alpha);
     }
 }
 
 /// Rounded corners for a window created with `with_transparent(true)`.
 pub fn round_corners(window: &Window, radius: f64) {
     if let Ok(h) = window.window_handle() {
-        mirilla_platform_macos::window_fx::set_corner_radius(h.as_raw(), radius);
+        window_fx::set_corner_radius(h.as_raw(), radius);
     }
 }
 
 /// Usable part of the display (no menu bar / Dock), global logical points.
 pub fn work_area(display_bounds: mirilla_core::Rect) -> mirilla_core::Rect {
-    mirilla_platform_macos::window_fx::work_area(display_bounds).unwrap_or(display_bounds)
+    window_fx::work_area(display_bounds).unwrap_or(display_bounds)
 }
 
 /// Platform window id, used to include a window of ours in the capture.
 pub fn window_id(window: &Window) -> Option<u64> {
     let h = window.window_handle().ok()?;
-    mirilla_platform_macos::window_fx::window_number(h.as_raw())
+    window_fx::window_number(h.as_raw())
 }
 
 /// Shows a premultiplied RGBA image with transparency in a transparent window.
-pub struct AlphaSurface(mirilla_platform_macos::ImageLayer);
+pub struct AlphaSurface(ImageLayer);
 
 impl AlphaSurface {
     pub fn new(window: &Window) -> Option<Self> {
         let h = window.window_handle().ok()?;
-        mirilla_platform_macos::ImageLayer::attach(h.as_raw()).map(Self)
+        ImageLayer::attach(h.as_raw()).map(Self)
     }
 
     pub fn show(&self, width: u32, height: u32, rgba: &[u8]) {
@@ -67,7 +81,7 @@ impl AlphaSurface {
 /// never be covered by the drawing layer or the move/resize veil).
 pub fn raise_above_floating(window: &Window) {
     if let Ok(h) = window.window_handle() {
-        mirilla_platform_macos::window_fx::raise_above_floating(h.as_raw());
+        window_fx::raise_above_floating(h.as_raw());
     }
 }
 
@@ -80,7 +94,6 @@ const SCREEN_RECORDING_SETTINGS: &str =
 /// Mirilla in System Settings, and returns `true` if the OS is showing its own prompt (the
 /// first time only), so the app shouldn't put a second dialog next to it.
 pub fn os_prompts_for_permission() -> bool {
-    use mirilla_platform_macos::permission;
     let first_time = permission::mark_permission_requested();
     permission::request_screen_capture_access();
     first_time
@@ -94,7 +107,7 @@ pub fn show_error(title: &str, message: &str, permission: bool) {
     } else {
         &["Quit"]
     };
-    let clicked = mirilla_platform_macos::dialog::alert(title, message, buttons);
+    let clicked = dialog::alert(title, message, buttons);
     if permission && clicked == 0 {
         let _ = std::process::Command::new("open")
             .arg(SCREEN_RECORDING_SETTINGS)
@@ -104,5 +117,5 @@ pub fn show_error(title: &str, message: &str, permission: bool) {
 
 /// Native warning that doesn't block: the app keeps running while it is on screen.
 pub fn show_warning(title: &str, message: &str) {
-    mirilla_platform_macos::dialog::notice(title, message);
+    dialog::notice(title, message);
 }

@@ -37,10 +37,10 @@ It is signed with a certificate from your keychain if you have one. Without one 
 ## How the code is organised
 
 ```
-crates/core/            shared logic, no OS dependencies (geometry, selection, menu, drawing, rendering)
-crates/platform-macos/  ScreenCaptureKit backend implementing mirilla_core::ScreenCapturer
-crates/app/             the binary: windows and event loop (winit + softbuffer)
-crates/app/src/platform the only place that knows which OS it runs on
+crates/core/                     what Mirilla does: selection, menu, drawing, the app's flow. No OS, no windows
+crates/app/                      the windows and the event loop (winit + softbuffer)
+crates/app/src/platform/         the only place that knows which OS it runs on
+crates/app/src/platform/macos/   everything that talks to macOS (capture, dialogs, permission)
 ```
 
 The main rule: **`core` never depends on anything OS-specific.** Logic that can be tested without a window belongs in `core`, with tests.

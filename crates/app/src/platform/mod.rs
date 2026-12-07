@@ -13,8 +13,8 @@
 //! - `show_error`: native error dialog (the app may have no terminal).
 //! - `show_warning`: native warning that doesn't block, for problems while sharing.
 //!
-//! Adding Windows or Linux = add `windows.rs` / `linux.rs` with these functions and a
-//! `mirilla-platform-*` crate implementing `ScreenCapturer`. Nothing else changes.
+//! Adding Windows or Linux = add a `windows/` or `linux/` folder with these functions and
+//! an implementation of `ScreenCapturer`. Nothing else changes.
 
 #[cfg(target_os = "macos")]
 mod macos;

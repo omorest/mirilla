@@ -752,7 +752,11 @@ name = "mirilla"
 version = "0.1.0"
 dependencies = [
  "mirilla-core",
- "mirilla-platform-macos",
+ "objc2 0.6.5",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-quartz-core 0.3.2",
+ "screencapturekit",
  "softbuffer",
  "winit",
 ]
@@ -764,18 +768,6 @@ dependencies = [
  "raw-window-handle",
  "resvg",
  "tiny-skia 0.12.0",
-]
-
-[[package]]
-name = "mirilla-platform-macos"
-version = "0.1.0"
-dependencies = [
- "mirilla-core",
- "objc2 0.6.5",
- "objc2-core-foundation",
- "objc2-core-graphics",
- "objc2-quartz-core 0.3.2",
- "screencapturekit",
 ]
 
 [[package]]

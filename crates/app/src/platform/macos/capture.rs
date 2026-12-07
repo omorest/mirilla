@@ -1,4 +1,4 @@
-//! macOS backend: implements [`mirilla_core::ScreenCapturer`] with ScreenCaptureKit.
+//! Screen capture on macOS: [`mirilla_core::ScreenCapturer`] on top of ScreenCaptureKit.
 //!
 //! Why ScreenCaptureKit:
 //! - `sourceRect` crops **in the compositor**: we only receive the region's pixels, never the
@@ -8,19 +8,10 @@
 //!
 //! Requires macOS 14+ and the "Screen & System Audio Recording" permission.
 
-#![cfg(target_os = "macos")]
-
-pub mod dialog;
-mod image_layer;
-pub mod permission;
-mod present;
-pub mod window_fx;
-
-pub use image_layer::ImageLayer;
-
 use std::sync::Arc;
 
-use present::LayerTarget;
+use super::permission;
+use super::present::LayerTarget;
 
 use screencapturekit::cv::CVPixelBufferLockFlags;
 use screencapturekit::prelude::*;

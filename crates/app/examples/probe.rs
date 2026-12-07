@@ -1,15 +1,14 @@
-//! Headless check of the macOS backend: lists displays, takes a screenshot and streams a
-//! region for 2 seconds, printing frame stats. Run: `cargo run -p mirilla-platform-macos --example probe`
+//! Check screen capture without any UI: lists displays, takes a screenshot and streams a
+//! region for 2 seconds, printing frame stats. Run: `make check-capture`
 
 #[cfg(target_os = "macos")]
 fn main() {
     use std::sync::Arc;
     use std::time::{Duration, Instant};
 
-    use mirilla_core::{CaptureRequest, FrameOutput, LatestFrame, Rect, ScreenCapturer};
-    use mirilla_platform_macos::MacCapturer;
+    use mirilla_core::{CaptureRequest, FrameOutput, LatestFrame, Rect};
 
-    let cap = MacCapturer::new();
+    let cap = mirilla_app::platform::capturer();
     let displays = cap
         .displays()
         .expect("list displays (screen recording permission?)");

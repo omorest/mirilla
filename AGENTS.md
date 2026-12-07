@@ -17,7 +17,8 @@ Never run `make build-release-installer` (or `scripts/build-release-installer.sh
 
 ## Rules of the codebase
 
-- **`crates/core` has no operating-system dependencies.** Anything OS-specific goes in `crates/platform-macos`, and `crates/app/src/platform/` is the only place in the app that knows which OS it runs on. A function added to `platform/macos.rs` also needs its counterpart in `platform/unsupported.rs`.
+- **`crates/core` has no operating-system dependencies.** Anything OS-specific goes in `crates/app/src/platform/`, the only place that knows which OS it runs on; all macOS code is in `platform/macos/`. A function added to `platform/macos/mod.rs` also needs its counterpart in `platform/unsupported.rs`.
+- **`unsafe` is only allowed in `crates/app/src/platform/macos/`.** The rest of the app denies it and `core` forbids it.
 - Logic that can be tested without a window belongs in `core`, with tests.
 - Every `unsafe` block gets a `// SAFETY:` comment. Comments explain *why*, not *what*.
 - Everything in the repository is in English: code, comments, docs and commit messages.
