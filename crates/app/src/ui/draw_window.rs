@@ -22,6 +22,8 @@ pub enum DrawEvent {
     None,
     /// Esc: leave the Draw tool.
     Exit,
+    /// The screen's scale changed: the window has to be placed again.
+    Rescaled,
 }
 
 pub struct DrawWindow {
@@ -29,7 +31,6 @@ pub struct DrawWindow {
     surface: Option<AlphaSurface>,
     annotations: Annotations,
     display_origin: Point,
-    region: Rect,
     active: bool,
     cursor: Point,
     modifiers: ModifiersState,
@@ -77,7 +78,6 @@ impl DrawWindow {
             surface,
             annotations,
             display_origin: origin,
-            region,
             active: false,
             cursor: Point::default(),
             modifiers: ModifiersState::empty(),
@@ -118,7 +118,6 @@ impl DrawWindow {
     }
 
     pub fn place(&mut self, region: Rect) {
-        self.region = region;
         let o = self.display_origin;
         self.window
             .set_outer_position(LogicalPosition::new(o.x + region.x, o.y + region.y));
@@ -206,10 +205,7 @@ impl DrawWindow {
                 }
                 _ => {}
             },
-            WindowEvent::ScaleFactorChanged { .. } => {
-                let region = self.region;
-                self.place(region);
-            }
+            WindowEvent::ScaleFactorChanged { .. } => return DrawEvent::Rescaled,
             _ => {}
         }
         DrawEvent::None
