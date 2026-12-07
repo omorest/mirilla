@@ -13,7 +13,9 @@ Share just a region of your screen in any video call app (Google Meet, Microsoft
 
 *Mirilla* (pronounced *mee-REE-yah*) is Spanish for the peephole in a door: you only see a small part of what's on the other side.
 
-<!-- TODO: screenshot or short GIF of Mirilla sharing a region in a call -->
+<p align="center">
+  <img src="docs/assets/demo.gif" alt="Mirilla in a Google Meet call: picking a region of the screen, sharing it, drawing over it, then moving and resizing it while the call follows" width="100%">
+</p>
 
 ## Install
 
