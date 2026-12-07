@@ -32,7 +32,7 @@ fn main() {
 
     let frames = Arc::new(LatestFrame::new(|| {}));
     let region = Rect::new(100.0, 100.0, 640.0, 360.0);
-    let mut session = cap
+    let session = cap
         .start(
             CaptureRequest {
                 display: d.id,
@@ -44,7 +44,7 @@ fn main() {
         )
         .expect("start stream");
     std::thread::sleep(Duration::from_secs(2));
-    session.stop();
+    drop(session);
     let (w, h) = frames.with_latest(|f| f.map(|f| (f.width, f.height)).unwrap_or_default());
     println!(
         "stream: {} frames in 2s, last frame {w}x{h} (expected {:?})",

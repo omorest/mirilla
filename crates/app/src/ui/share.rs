@@ -460,9 +460,7 @@ impl Border {
 impl Drop for ShareView {
     fn drop(&mut self) {
         // Stop capture (and detach any native layer) before the windows go away.
-        if let Some(mut s) = self.session.take() {
-            s.stop();
-        }
+        self.session = None;
     }
 }
 

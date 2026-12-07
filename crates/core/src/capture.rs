@@ -81,17 +81,15 @@ impl fmt::Display for CaptureError {
 
 impl std::error::Error for CaptureError {}
 
-/// A running capture. Dropping it must stop the capture.
+/// A running capture. Dropping it stops the capture: there is no other way to stop it.
 pub trait CaptureSession: Send {
     /// Move/resize the captured region without restarting (if the backend supports it).
     fn set_region(&mut self, region: Rect) -> Result<(), CaptureError>;
     /// Windows of **this app** that must appear in the capture even though the app is
     /// otherwise excluded (e.g. the drawing overlay, so the call sees annotations).
     /// Ids are the platform window ids (macOS: `windowNumber`). Replaces the previous list.
-    fn set_visible_windows(&mut self, _ids: &[u64]) -> Result<(), CaptureError> {
-        Ok(())
-    }
-    fn stop(&mut self);
+    /// A backend that can't do it must return an error, never pretend it worked.
+    fn set_visible_windows(&mut self, ids: &[u64]) -> Result<(), CaptureError>;
 }
 
 /// Screen capture backend for one OS.
