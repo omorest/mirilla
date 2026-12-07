@@ -73,3 +73,9 @@ pub fn os_prompts_for_permission() -> bool {
 pub fn show_error(_title: &str, _message: &str, _permission: bool) {}
 
 pub fn show_warning(_title: &str, _message: &str) {}
+
+pub fn last_region() -> Option<mirilla_core::Rect> {
+    None
+}
+
+pub fn remember_region(_region: mirilla_core::Rect) {}

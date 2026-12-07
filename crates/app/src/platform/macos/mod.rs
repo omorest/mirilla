@@ -8,6 +8,7 @@ mod capture;
 mod dialog;
 mod image_layer;
 mod permission;
+mod preferences;
 mod present;
 mod window_fx;
 
@@ -118,4 +119,13 @@ pub fn show_error(title: &str, message: &str, permission: bool) {
 /// Native warning that doesn't block: the app keeps running while it is on screen.
 pub fn show_warning(title: &str, message: &str) {
     dialog::notice(title, message);
+}
+
+/// The region shared the last time Mirilla ran, to start the selection from it.
+pub fn last_region() -> Option<mirilla_core::Rect> {
+    preferences::last_region()
+}
+
+pub fn remember_region(region: mirilla_core::Rect) {
+    preferences::set_last_region(region);
 }

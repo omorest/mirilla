@@ -24,7 +24,12 @@ fn main() {
         show_output_window: std::env::var("MIRILLA_SHOW_OUTPUT").as_deref() == Ok("1"),
         ..ShareConfig::default()
     };
-    let mut app = App::new(platform::capturer(), config, event_loop.create_proxy());
+    let mut app = App::new(
+        platform::capturer(),
+        config,
+        event_loop.create_proxy(),
+        platform::last_region(),
+    );
     let result = event_loop.run_app(&mut app);
     let failure = app.take_failure();
     // Close our windows (the overlay covers the whole screen) before any error dialog.

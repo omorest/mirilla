@@ -48,7 +48,7 @@ Mirilla runs on **macOS 14 or later**, on Macs with **Apple Silicon**.
 
 ## Privacy
 
-Mirilla has no network access and no telemetry, and never saves what it captures: the only thing it writes to disk is one yes/no preference. Details in [PRIVACY.md](PRIVACY.md).
+Mirilla has no network access and no telemetry, and never saves what it captures: the only things it writes to disk are two small preferences (whether it has asked for the permission, and where your last region was). Details in [PRIVACY.md](PRIVACY.md).
 
 ## Building from source
 

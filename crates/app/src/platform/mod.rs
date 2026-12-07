@@ -12,6 +12,7 @@
 //! - `os_prompts_for_permission`: ask the OS for the permission; is its own prompt showing?
 //! - `show_error`: native error dialog (the app may have no terminal).
 //! - `show_warning`: native warning that doesn't block, for problems while sharing.
+//! - `last_region` / `remember_region`: the region shared last time, kept between runs.
 //!
 //! Adding Windows or Linux = add a `windows/` or `linux/` folder with these functions and
 //! an implementation of `ScreenCapturer`. Nothing else changes.

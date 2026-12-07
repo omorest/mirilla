@@ -38,12 +38,13 @@ impl App {
         capturer: Arc<dyn ScreenCapturer>,
         config: ShareConfig,
         proxy: EventLoopProxy<AppEvent>,
+        last_region: Option<Rect>,
     ) -> Self {
         Self {
             capturer,
             config,
             proxy,
-            flow: Flow::default(),
+            flow: Flow::new(last_region),
             screenshot: None,
             overlay: None,
             view: None,
@@ -62,6 +63,7 @@ impl App {
                 FlowEffect::TakeScreenshot => self.take_screenshot(),
                 FlowEffect::OpenSelection { initial } => self.open_selection(event_loop, initial),
                 FlowEffect::StartSharing(region) => self.start_sharing(event_loop, region),
+                FlowEffect::RememberRegion(region) => platform::remember_region(region),
                 FlowEffect::Exit => event_loop.exit(),
             }
         }
@@ -208,6 +210,7 @@ impl ApplicationHandler<AppEvent> for App {
         } else if let Some(view) = self.view.as_mut().filter(|v| v.owns(id)) {
             match view.handle(event_loop, id, &event) {
                 ShareAction::None => return,
+                ShareAction::RegionSettled(region) => FlowInput::RegionMoved(region),
                 ShareAction::Reselect => FlowInput::Reselect,
                 ShareAction::Quit => FlowInput::Quit,
             }
