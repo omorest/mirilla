@@ -5,15 +5,16 @@
 use std::error::Error;
 
 use mirilla_core::render::{Image, OverlayScene, compose_overlay};
-use mirilla_core::selection::{Handle, Hit, Selection, SelectionInput, SelectionOutcome};
+use mirilla_core::selection::{Selection, SelectionInput, SelectionOutcome};
 use mirilla_core::{DisplayInfo, Frame, Point, Rect, ShareConfig};
 use winit::dpi::{LogicalPosition, LogicalSize};
-use winit::event::{ElementState, KeyEvent, MouseButton, WindowEvent};
+use winit::event::{ElementState, KeyEvent, WindowEvent};
 use winit::event_loop::ActiveEventLoop;
 use winit::keyboard::{Key, NamedKey};
-use winit::window::{CursorIcon, Window, WindowId, WindowLevel};
+use winit::window::{Window, WindowId, WindowLevel};
 
 use super::pixel_window::PixelWindow;
+use super::pointer::{cursor_for, selection_input};
 use crate::platform;
 
 pub enum OverlayAction {
@@ -82,20 +83,9 @@ impl Overlay {
     }
 
     pub fn handle(&mut self, event: &WindowEvent) -> OverlayAction {
+        let pointer = selection_input(event, &mut self.cursor, self.win.scale(), Point::default());
         let input = match event {
-            WindowEvent::CursorMoved { position, .. } => {
-                let p = position.to_logical::<f64>(self.win.scale());
-                self.cursor = Point::new(p.x, p.y);
-                Some(SelectionInput::Move(self.cursor))
-            }
-            WindowEvent::MouseInput {
-                state,
-                button: MouseButton::Left,
-                ..
-            } => Some(match state {
-                ElementState::Pressed => SelectionInput::Press(self.cursor),
-                ElementState::Released => SelectionInput::Release(self.cursor),
-            }),
+            _ if pointer.is_some() => pointer,
             WindowEvent::KeyboardInput {
                 event:
                     KeyEvent {
@@ -125,9 +115,10 @@ impl Overlay {
 
         let was_dragging = self.selection.is_dragging();
         let outcome = self.selection.handle(input);
-        self.win
-            .window
-            .set_cursor(cursor_for(self.selection.hit_test(self.cursor)));
+        self.win.window.set_cursor(cursor_for(
+            self.selection.mode(),
+            self.selection.hit_test(self.cursor),
+        ));
         match outcome {
             SelectionOutcome::Confirmed(rect) => OverlayAction::Confirmed(rect),
             SelectionOutcome::Cancelled => OverlayAction::Cancelled,
@@ -171,17 +162,5 @@ impl Overlay {
             }
             compose_overlay(bright, dimmed, &scene, buf);
         });
-    }
-}
-
-fn cursor_for(hit: Hit) -> CursorIcon {
-    match hit {
-        Hit::Outside => CursorIcon::Crosshair,
-        Hit::Inside => CursorIcon::Move,
-        Hit::ConfirmButton | Hit::CancelButton => CursorIcon::Pointer,
-        Hit::Handle(Handle::N | Handle::S) => CursorIcon::NsResize,
-        Hit::Handle(Handle::E | Handle::W) => CursorIcon::EwResize,
-        Hit::Handle(Handle::NE | Handle::SW) => CursorIcon::NeswResize,
-        Hit::Handle(Handle::NW | Handle::SE) => CursorIcon::NwseResize,
     }
 }

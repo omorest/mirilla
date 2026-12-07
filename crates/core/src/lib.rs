@@ -5,6 +5,7 @@
 //! - [`geometry`]: points/rects, logical↔pixel conversion, window placement.
 //! - [`selection`]: the editable region (move/resize/draw/confirm, plus Move/Resize tools).
 //! - [`toolbar`]: the floating menu shown while sharing.
+//! - [`session`]: what happens while sharing (active tool, region, when the capture follows).
 //! - [`annotate`]: freehand drawings over the region (strokes, undo, rasterising).
 //! - [`frame`]: BGRA frames and the capture→UI mailbox ([`frame::LatestFrame`]).
 //! - [`render`]: software rendering (letterboxing, overlay composition).
@@ -23,6 +24,7 @@ pub mod frame;
 pub mod geometry;
 pub mod render;
 pub mod selection;
+pub mod session;
 pub mod toolbar;
 pub mod vector;
 

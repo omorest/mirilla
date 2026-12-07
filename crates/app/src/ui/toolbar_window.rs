@@ -1,9 +1,10 @@
-//! The floating menu window. State and layout live in `mirilla_core::toolbar`.
+//! The floating menu window. Its state and layout are a `mirilla_core::toolbar::Toolbar`
+//! owned by the share session; this only draws it and reports clicks.
 
 use std::error::Error;
 
 use mirilla_core::render::{ToolbarStyle, render_toolbar, rgb};
-use mirilla_core::toolbar::{Toolbar, ToolbarAction};
+use mirilla_core::toolbar::{Toolbar, ToolbarItem};
 use mirilla_core::{Point, ShareConfig, Size};
 use winit::dpi::{LogicalPosition, LogicalSize};
 use winit::event::{ElementState, KeyEvent, MouseButton, WindowEvent};
@@ -16,9 +17,14 @@ use crate::platform;
 
 const CORNER_RADIUS: f64 = 10.0;
 
+pub enum ToolbarEvent {
+    Click(ToolbarItem),
+    /// Esc while a tool is active.
+    Escape,
+}
+
 pub struct ToolbarWindow {
     win: PixelWindow,
-    pub state: Toolbar,
     cursor: Point,
     style: ToolbarStyle,
 }
@@ -28,10 +34,9 @@ impl ToolbarWindow {
     pub fn new(
         event_loop: &ActiveEventLoop,
         position: Point,
+        size: Size,
         config: &ShareConfig,
     ) -> Result<Self, Box<dyn Error>> {
-        let state = Toolbar::with_fade(config.draw_fade);
-        let size = state.size();
         let attrs = Window::default_attributes()
             .with_title("Mirilla menu")
             .with_decorations(false)
@@ -47,7 +52,6 @@ impl ToolbarWindow {
         win.window.request_redraw();
         Ok(Self {
             win,
-            state,
             cursor: Point::default(),
             style: ToolbarStyle {
                 background: config.surface,
@@ -62,13 +66,8 @@ impl ToolbarWindow {
         self.win.id()
     }
 
-    pub fn size(&self) -> Size {
-        self.state.size()
-    }
-
-    /// Move/resize to match the current state. `position`: global logical top-left.
-    pub fn place(&self, position: Point) {
-        let size = self.state.size();
+    /// Move, resize and redraw. `position`: global logical top-left.
+    pub fn place(&self, position: Point, size: Size) {
         let _ = self
             .win
             .window
@@ -79,16 +78,12 @@ impl ToolbarWindow {
         self.win.window.request_redraw();
     }
 
-    pub fn redraw_later(&self) {
-        self.win.window.request_redraw();
-    }
-
-    pub fn handle(&mut self, event: &WindowEvent) -> Option<ToolbarAction> {
+    pub fn handle(&mut self, event: &WindowEvent, toolbar: &Toolbar) -> Option<ToolbarEvent> {
         match event {
             WindowEvent::CursorMoved { position, .. } => {
                 let p = position.to_logical::<f64>(self.win.scale());
                 self.cursor = Point::new(p.x, p.y);
-                let icon = if self.state.hit(self.cursor).is_some() {
+                let icon = if toolbar.hit(self.cursor).is_some() {
                     CursorIcon::Pointer
                 } else {
                     CursorIcon::Default
@@ -99,12 +94,7 @@ impl ToolbarWindow {
                 state: ElementState::Released,
                 button: MouseButton::Left,
                 ..
-            } => {
-                let item = self.state.hit(self.cursor)?;
-                let action = self.state.click(item);
-                self.win.window.request_redraw();
-                return Some(action);
-            }
+            } => return toolbar.hit(self.cursor).map(ToolbarEvent::Click),
             // Clicking the menu gives it keyboard focus; Esc still leaves the active tool.
             WindowEvent::KeyboardInput {
                 event:
@@ -114,15 +104,11 @@ impl ToolbarWindow {
                         ..
                     },
                 ..
-            } if self.state.tool().is_some() => {
-                self.state.clear_tool();
-                self.win.window.request_redraw();
-                return Some(ToolbarAction::SetTool(None));
-            }
+            } if toolbar.tool().is_some() => return Some(ToolbarEvent::Escape),
             WindowEvent::RedrawRequested => {
-                let (state, style, scale) = (&self.state, self.style, self.win.scale());
+                let (style, scale) = (self.style, self.win.scale());
                 self.win
-                    .draw(|buf, w, h| render_toolbar(buf, w, h, state, &style, scale));
+                    .draw(|buf, w, h| render_toolbar(buf, w, h, toolbar, &style, scale));
             }
             WindowEvent::Resized(_) => self.win.window.request_redraw(),
             _ => {}

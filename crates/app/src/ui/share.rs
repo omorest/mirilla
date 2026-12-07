@@ -12,11 +12,13 @@
 use std::error::Error;
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use mirilla_core::geometry::{output_window_size, place_output_window};
 use mirilla_core::render::{blit_fit, fill};
-use mirilla_core::toolbar::{Tool, ToolbarAction, toolbar_position};
+use mirilla_core::selection::EditMode;
+use mirilla_core::session::{Effect, Input, ShareSession};
+use mirilla_core::toolbar::{Tool, toolbar_position};
 use mirilla_core::vector::rounded_frame;
 use mirilla_core::{
     CaptureSession, DisplayInfo, FrameOutput, LatestFrame, Point, Rect, ShareConfig, Size,
@@ -33,7 +35,7 @@ use crate::platform::AlphaSurface;
 use super::draw_window::{DrawEvent, DrawWindow};
 use super::editor::{Editor, EditorEvent};
 use super::pixel_window::PixelWindow;
-use super::toolbar_window::ToolbarWindow;
+use super::toolbar_window::{ToolbarEvent, ToolbarWindow};
 use crate::platform;
 
 pub const OUTPUT_TITLE: &str = "Mirilla — share this window";
@@ -44,8 +46,6 @@ const GAP: f64 = 16.0;
 /// Pixels of the parked output window left on screen (fully off-screen windows may stop
 /// being rendered).
 const PARKED_VISIBLE: f64 = 2.0;
-/// Don't reconfigure the capture more often than this while dragging.
-const CAPTURE_UPDATE_INTERVAL: Duration = Duration::from_millis(33);
 
 pub enum ShareAction {
     None,
@@ -76,8 +76,8 @@ impl Output {
 pub struct ShareView {
     config: ShareConfig,
     display: DisplayInfo,
-    /// Shared region, display-local points.
-    region: Rect,
+    /// Active tool, shared region and capture timing: the single source of truth.
+    state: ShareSession,
     output: Output,
     /// Global top-left of the left-most monitor, where the output window is parked.
     park: Option<Point>,
@@ -85,11 +85,7 @@ pub struct ShareView {
     toolbar: ToolbarWindow,
     editor: Option<Editor>,
     draw: DrawWindow,
-    /// Whether the drawing window has been added to the capture yet.
-    draw_captured: bool,
-    session: Option<Box<dyn CaptureSession>>,
-    last_capture_update: Instant,
-    capture_dirty: bool,
+    capture: Option<Box<dyn CaptureSession>>,
     /// Problems already shown to the user, indexed by [`Problem`].
     warned: [bool; 3],
 }
@@ -148,22 +144,21 @@ impl ShareView {
 
         // Created before the toolbar so the toolbar stays above it.
         let draw = DrawWindow::new(event_loop, display, region, config)?;
-        let toolbar = ToolbarWindow::new(event_loop, Point::default(), config)?;
+        let state = ShareSession::new(region, config.draw_fade);
+        let toolbar =
+            ToolbarWindow::new(event_loop, Point::default(), state.toolbar().size(), config)?;
 
         let view = Self {
             config: config.clone(),
             display: display.clone(),
-            region,
+            state,
             output,
             park,
             border,
             toolbar,
             editor: None,
             draw,
-            draw_captured: false,
-            session: None,
-            last_capture_update: Instant::now(),
-            capture_dirty: false,
+            capture: None,
             warned: [false; 3],
         };
         view.place_borders();
@@ -183,8 +178,8 @@ impl ShareView {
         matches!(self.output, Output::Native(_))
     }
 
-    pub fn attach(&mut self, session: Box<dyn CaptureSession>) {
-        self.session = Some(session);
+    pub fn attach(&mut self, capture: Box<dyn CaptureSession>) {
+        self.capture = Some(capture);
     }
 
     pub fn owns(&self, id: WindowId) -> bool {
@@ -212,70 +207,79 @@ impl ShareView {
             return ShareAction::None;
         }
         if self.draw.id() == id {
-            if let DrawEvent::Exit = self.draw.handle(event) {
-                self.leave_tool();
-            }
-            return ShareAction::None;
+            return match self.draw.handle(event) {
+                DrawEvent::None => ShareAction::None,
+                DrawEvent::Exit => self.apply(event_loop, Input::LeaveTool),
+                DrawEvent::Rescaled => {
+                    self.draw.place(self.state.region());
+                    ShareAction::None
+                }
+            };
         }
         if self.toolbar.id() == id {
-            let Some(action) = self.toolbar.handle(event) else {
-                return ShareAction::None;
+            let input = match self.toolbar.handle(event, self.state.toolbar()) {
+                None => return ShareAction::None,
+                Some(ToolbarEvent::Click(item)) => Input::ToolbarClick(item),
+                Some(ToolbarEvent::Escape) => Input::LeaveTool,
             };
-            let result = self.on_toolbar(event_loop, action);
+            let action = self.apply(event_loop, input);
             // Clicking the menu steals keyboard focus; hand it back so Esc / ⌘Z keep
             // working in the tool you're using.
             self.focus_active_tool();
-            return result;
+            return action;
         }
         if let Some(editor) = self.editor.as_mut().filter(|e| e.id() == id) {
-            match editor.handle(event) {
-                EditorEvent::None => {}
-                EditorEvent::Changed(r) => self.set_region(r, false),
-                EditorEvent::Released(r) => self.set_region(r, true),
-                EditorEvent::Exit => self.leave_tool(),
-            }
-            return ShareAction::None;
+            let input = match editor.handle(event) {
+                EditorEvent::None => return ShareAction::None,
+                EditorEvent::Changed(r) => Input::RegionDragged(r),
+                EditorEvent::Released(r) => Input::RegionReleased(r),
+                EditorEvent::Exit => Input::LeaveTool,
+            };
+            return self.apply(event_loop, input);
         }
         self.handle_output(event)
     }
 
-    fn on_toolbar(&mut self, event_loop: &ActiveEventLoop, action: ToolbarAction) -> ShareAction {
-        match action {
-            ToolbarAction::Relayout => self.place_toolbar(),
-            ToolbarAction::Stop => return ShareAction::Quit,
-            ToolbarAction::ClearDrawing => self.draw.clear(),
-            ToolbarAction::SetFade(fade) => self.draw.set_fade(fade),
-            ToolbarAction::SetTool(None) => {
-                self.close_editor();
-                self.draw.set_active(false);
-                self.place_toolbar();
-            }
-            ToolbarAction::SetTool(Some(Tool::Draw)) => {
-                self.close_editor();
-                self.include_drawing_in_capture();
-                self.draw.set_active(true);
-            }
-            ToolbarAction::SetTool(Some(tool)) => {
-                self.draw.set_active(false);
-                let Some(mode) = tool.edit_mode() else {
-                    return ShareAction::None;
-                };
-                match &mut self.editor {
-                    Some(editor) => editor.set_mode(mode),
-                    None => match Editor::new(
-                        event_loop,
-                        &self.display,
-                        self.region,
-                        mode,
-                        &self.config,
-                    ) {
-                        Ok(e) => self.editor = Some(e),
-                        Err(e) => self.warn(Problem::Editor, &*e),
-                    },
+    /// Let the session decide, then do what it says.
+    fn apply(&mut self, event_loop: &ActiveEventLoop, input: Input) -> ShareAction {
+        let mut action = ShareAction::None;
+        for effect in self.state.handle(input, Instant::now()) {
+            match effect {
+                Effect::UpdateToolbar => self.place_toolbar(),
+                Effect::ShowEditor(mode) => self.show_editor(event_loop, mode),
+                Effect::CloseEditor => self.editor = None,
+                Effect::SetDrawing(active) => self.draw.set_active(active),
+                Effect::IncludeDrawingInCapture => self.include_drawing_in_capture(),
+                Effect::ClearDrawing => self.draw.clear(),
+                Effect::SetFade(fade) => self.draw.set_fade(fade),
+                Effect::PlaceWindows(region) => {
+                    self.place_borders();
+                    self.place_toolbar();
+                    self.draw.place(region);
+                    self.resize_output();
                 }
+                Effect::UpdateCapture(region) => {
+                    if let Some(capture) = &mut self.capture
+                        && let Err(e) = capture.set_region(region)
+                    {
+                        self.warn(Problem::Region, &e);
+                    }
+                }
+                Effect::Quit => action = ShareAction::Quit,
             }
         }
-        ShareAction::None
+        action
+    }
+
+    fn show_editor(&mut self, event_loop: &ActiveEventLoop, mode: EditMode) {
+        if let Some(editor) = &mut self.editor {
+            return editor.set_mode(mode);
+        }
+        let region = self.state.region();
+        match Editor::new(event_loop, &self.display, region, mode, &self.config) {
+            Ok(editor) => self.editor = Some(editor),
+            Err(e) => self.warn(Problem::Editor, &*e),
+        }
     }
 
     /// Time-based updates (fading drawings). Call when [`Self::next_wakeup`] is reached.
@@ -289,7 +293,7 @@ impl ShareView {
     }
 
     fn focus_active_tool(&self) {
-        match self.toolbar.state.tool() {
+        match self.state.tool() {
             Some(Tool::Draw) => self.draw.focus(),
             Some(_) => {
                 if let Some(editor) = &self.editor {
@@ -300,32 +304,16 @@ impl ShareView {
         }
     }
 
-    /// Leave whatever tool is active (Esc / Enter).
-    fn leave_tool(&mut self) {
-        self.toolbar.state.clear_tool();
-        self.toolbar.redraw_later();
-        self.draw.set_active(false);
-        self.close_editor();
-    }
-
     /// Our app is excluded from the capture; let the drawing window through. Done when the
     /// Draw tool is first used (by then the window server surely knows the window).
     fn include_drawing_in_capture(&mut self) {
-        if self.draw_captured {
-            return;
-        }
-        let (Some(id), Some(session)) = (self.draw.platform_id(), &mut self.session) else {
+        let (Some(id), Some(capture)) = (self.draw.platform_id(), &mut self.capture) else {
             return;
         };
-        match session.set_visible_windows(&[id]) {
-            Ok(()) => self.draw_captured = true,
+        match capture.set_visible_windows(&[id]) {
+            Ok(()) => self.state.drawing_included(),
             Err(e) => self.warn(Problem::Drawing, &e),
         }
-    }
-
-    fn close_editor(&mut self) {
-        self.editor = None;
-        self.sync_capture(true);
     }
 
     fn handle_output(&mut self, event: &WindowEvent) -> ShareAction {
@@ -361,36 +349,6 @@ impl ShareView {
         ShareAction::None
     }
 
-    /// Apply a new region everywhere. `final_update` forces the capture to follow now
-    /// (end of a drag); otherwise capture updates are throttled.
-    fn set_region(&mut self, region: Rect, final_update: bool) {
-        if region != self.region {
-            self.region = region;
-            self.place_borders();
-            self.place_toolbar();
-            self.draw.place(region);
-            self.resize_output();
-            self.capture_dirty = true;
-        }
-        self.sync_capture(final_update);
-    }
-
-    fn sync_capture(&mut self, force: bool) {
-        if !self.capture_dirty {
-            return;
-        }
-        if !force && self.last_capture_update.elapsed() < CAPTURE_UPDATE_INTERVAL {
-            return;
-        }
-        if let Some(session) = &mut self.session
-            && let Err(e) = session.set_region(self.region)
-        {
-            self.warn(Problem::Region, &e);
-        }
-        self.capture_dirty = false;
-        self.last_capture_update = Instant::now();
-    }
-
     /// Tell the user, once per kind: started from Finder there is no terminal to read.
     fn warn(&mut self, problem: Problem, detail: &dyn std::fmt::Display) {
         let (title, message) = match problem {
@@ -421,24 +379,27 @@ impl ShareView {
     }
 
     fn place_borders(&self) {
-        self.border.place(&self.global(self.region), &self.config);
+        self.border
+            .place(&self.global(self.state.region()), &self.config);
     }
 
     fn place_toolbar(&self) {
         // Keep it inside the usable area: under the menu bar or the Dock it can't be clicked.
         let o = self.display.bounds.origin();
         let usable = platform::work_area(self.display.bounds).translate(-o.x, -o.y);
+        let size = self.state.toolbar().size();
         let local = toolbar_position(
-            &self.region,
+            &self.state.region(),
             &usable,
-            self.toolbar.size(),
+            size,
             self.config.border_thickness,
         );
-        self.toolbar.place(Point::new(o.x + local.x, o.y + local.y));
+        self.toolbar
+            .place(Point::new(o.x + local.x, o.y + local.y), size);
     }
 
     fn resize_output(&self) {
-        let size = output_size(&self.region, &self.display, &self.config);
+        let size = output_size(&self.state.region(), &self.display, &self.config);
         let window = self.output.window();
         let _ = window.request_inner_size(LogicalSize::new(size.width, size.height));
         if let Some(p) = self.park {
@@ -495,7 +456,7 @@ impl Border {
 impl Drop for ShareView {
     fn drop(&mut self) {
         // Stop capture (and detach any native layer) before the windows go away.
-        self.session = None;
+        self.capture = None;
     }
 }
 
