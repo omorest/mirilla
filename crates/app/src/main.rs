@@ -10,6 +10,7 @@ mod platform;
 mod ui;
 
 use mirilla_core::ShareConfig;
+use mirilla_core::flow::ExitReport;
 use winit::event_loop::EventLoop;
 
 use app::{App, AppEvent};
@@ -40,18 +41,18 @@ fn main() {
         std::process::exit(1);
     }
     if let Some(failure) = failure {
-        if failure.permission {
-            // The first time, the OS shows its own prompt: don't put ours next to it.
-            if platform::os_prompts_for_permission() {
-                std::process::exit(1);
-            }
-            platform::show_error(
+        // Asking the OS shows its prompt, so only ask when the permission is the problem.
+        let first_request = failure.permission && platform::os_prompts_for_permission();
+        match failure.report(first_request) {
+            ExitReport::SystemPrompt => {}
+            ExitReport::PermissionDialog => platform::show_error(
                 "Mirilla needs screen recording permission",
                 platform::PERMISSION_HINT,
                 true,
-            );
-        } else {
-            platform::show_error("Mirilla could not start", &failure.message, false);
+            ),
+            ExitReport::ErrorDialog(message) => {
+                platform::show_error("Mirilla could not start", &message, false);
+            }
         }
         std::process::exit(1);
     }

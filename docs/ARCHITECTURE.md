@@ -12,6 +12,7 @@ crates/
 │   ├── selection.rs   editable rectangle: move, resize, redraw, confirm
 │   ├── toolbar.rs     floating menu: state, layout, hit-testing, placement
 │   ├── session.rs     while sharing: active tool, region, when the capture follows (inputs → effects)
+│   ├── flow.rs        the app's phases (loading → selecting → sharing) and how an error is reported on exit
 │   ├── annotate.rs    drawings: strokes, undo, clear, fading, rasterising (tiny-skia)
 │   ├── frame.rs       BGRA frames + LatestFrame (capture → UI mailbox, 1-frame latency)
 │   ├── render.rs      software rendering (overlay, menu, scaling)
@@ -21,13 +22,13 @@ crates/
 ├── platform-macos/    mirilla-platform-macos — ScreenCapturer on top of ScreenCaptureKit
 │
 └── app/               mirilla (binary) — UI with winit + softbuffer, the same on every OS
-    ├── app.rs         flow: Loading → Selecting → Sharing
+    ├── app.rs         runs what `flow.rs` decides: screenshot, selection overlay, sharing windows
     ├── ui/            selection overlay, floating menu, editor, drawing layer, output window, border
     ├── platform/      the ONLY place that knows which OS we're on (macos.rs, unsupported.rs)
     └── assets/icon/   app icon: Mirilla.icon (light and dark, macOS 26+) and Mirilla.icns (macOS 14–15)
 ```
 
-**The rule:** `core` never imports anything OS-specific, and the app only talks to `dyn ScreenCapturer`. Decisions live in `core` too: while sharing, the windows turn what the user does into inputs for `session.rs` and carry out the effects it returns, without keeping state of their own. Logic that can be tested without a window (geometry, hit-testing, state machines, rendering into buffers) belongs in `core`, with tests.
+**The rule:** `core` never imports anything OS-specific, and the app only talks to `dyn ScreenCapturer`. Decisions live in `core` too: the app reports what happens as inputs and carries out the effects it gets back, without keeping state of its own. `flow.rs` does this for the app's phases and `session.rs` for everything that happens while sharing. Logic that can be tested without a window (geometry, hit-testing, state machines, rendering into buffers) belongs in `core`, with tests.
 
 ## The shared window
 
