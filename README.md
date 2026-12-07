@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="crates/app/assets/icon/icon-light.svg">
-    <img src="crates/app/assets/icon/icon-dark.svg" width="128" height="128" alt="Mirilla icon">
-  </picture>
+  <img src="crates/app/assets/icon/icon-light.svg" width="128" height="128" alt="Mirilla icon">
 </p>
 
 <h1 align="center">Mirilla - Share part of your screen</h1>
