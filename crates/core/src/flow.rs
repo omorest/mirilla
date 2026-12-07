@@ -64,6 +64,8 @@ pub enum FlowInput {
     ScreenshotReady,
     RegionConfirmed(Rect),
     SelectionCancelled,
+    /// While sharing: the user finished moving or resizing the region.
+    RegionMoved(Rect),
     /// While sharing: pick another region.
     Reselect,
     Quit,
@@ -79,12 +81,14 @@ pub enum FlowEffect {
         initial: Option<Rect>,
     },
     StartSharing(Rect),
+    /// Save the region so the next run starts from it.
+    RememberRegion(Rect),
     Exit,
 }
 
 pub struct Flow {
     phase: Phase,
-    /// Last shared region, offered again when reselecting.
+    /// Last shared region, offered again in the next selection.
     last_region: Option<Rect>,
     failure: Option<Failure>,
 }
@@ -100,6 +104,14 @@ impl Default for Flow {
 }
 
 impl Flow {
+    /// `last_region`: the region remembered from a previous run, if any.
+    pub fn new(last_region: Option<Rect>) -> Self {
+        Self {
+            last_region,
+            ..Self::default()
+        }
+    }
+
     pub fn phase(&self) -> Phase {
         self.phase
     }
@@ -125,9 +137,11 @@ impl Flow {
             }
             (Phase::Selecting, FlowInput::RegionConfirmed(region)) => {
                 self.phase = Phase::Sharing;
-                self.last_region = Some(region);
-                vec![FlowEffect::StartSharing(region)]
+                let mut effects = self.remember(region);
+                effects.push(FlowEffect::StartSharing(region));
+                effects
             }
+            (Phase::Sharing, FlowInput::RegionMoved(region)) => self.remember(region),
             (Phase::Selecting, FlowInput::SelectionCancelled) | (_, FlowInput::Quit) => {
                 vec![FlowEffect::Exit]
             }
@@ -138,6 +152,14 @@ impl Flow {
             }
             _ => Vec::new(),
         }
+    }
+
+    fn remember(&mut self, region: Rect) -> Vec<FlowEffect> {
+        if self.last_region == Some(region) {
+            return Vec::new();
+        }
+        self.last_region = Some(region);
+        vec![FlowEffect::RememberRegion(region)]
     }
 }
 
@@ -179,13 +201,60 @@ mod tests {
     }
 
     #[test]
-    fn confirming_a_region_starts_sharing() {
+    fn confirming_a_region_remembers_it_and_starts_sharing() {
         let mut flow = selecting();
+        assert_eq!(
+            flow.handle(FlowInput::RegionConfirmed(REGION)),
+            [
+                FlowEffect::RememberRegion(REGION),
+                FlowEffect::StartSharing(REGION),
+            ]
+        );
+        assert_eq!(flow.phase(), Phase::Sharing);
+    }
+
+    #[test]
+    fn a_region_from_a_previous_run_is_offered_first() {
+        let mut flow = Flow::new(Some(REGION));
+        flow.handle(FlowInput::Started);
+        assert_eq!(
+            flow.handle(FlowInput::ScreenshotReady),
+            [FlowEffect::OpenSelection {
+                initial: Some(REGION)
+            }]
+        );
+        // Confirming it unchanged: nothing new to save.
         assert_eq!(
             flow.handle(FlowInput::RegionConfirmed(REGION)),
             [FlowEffect::StartSharing(REGION)]
         );
-        assert_eq!(flow.phase(), Phase::Sharing);
+    }
+
+    #[test]
+    fn moving_the_region_while_sharing_is_what_gets_remembered() {
+        let moved = Rect::new(50.0, 60.0, 300.0, 200.0);
+        let mut flow = selecting();
+        flow.handle(FlowInput::RegionConfirmed(REGION));
+        assert_eq!(
+            flow.handle(FlowInput::RegionMoved(moved)),
+            [FlowEffect::RememberRegion(moved)]
+        );
+        // Releasing the mouse without moving it is not a change.
+        assert_eq!(flow.handle(FlowInput::RegionMoved(moved)), []);
+
+        flow.handle(FlowInput::Reselect);
+        assert_eq!(
+            flow.handle(FlowInput::ScreenshotReady),
+            [FlowEffect::OpenSelection {
+                initial: Some(moved)
+            }]
+        );
+    }
+
+    #[test]
+    fn a_region_can_only_move_while_sharing() {
+        let mut flow = selecting();
+        assert_eq!(flow.handle(FlowInput::RegionMoved(REGION)), []);
     }
 
     #[test]

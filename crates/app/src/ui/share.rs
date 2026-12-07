@@ -49,6 +49,8 @@ const PARKED_VISIBLE: f64 = 2.0;
 
 pub enum ShareAction {
     None,
+    /// The user finished moving or resizing the region.
+    RegionSettled(Rect),
     Reselect,
     Quit,
 }
@@ -232,7 +234,10 @@ impl ShareView {
             let input = match editor.handle(event) {
                 EditorEvent::None => return ShareAction::None,
                 EditorEvent::Changed(r) => Input::RegionDragged(r),
-                EditorEvent::Released(r) => Input::RegionReleased(r),
+                EditorEvent::Released(r) => {
+                    self.apply(event_loop, Input::RegionReleased(r));
+                    return ShareAction::RegionSettled(r);
+                }
                 EditorEvent::Exit => Input::LeaveTool,
             };
             return self.apply(event_loop, input);

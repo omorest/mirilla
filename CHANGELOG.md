@@ -6,6 +6,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- Mirilla remembers the last region you shared, including where you left it after moving or resizing, and starts the next selection from it.
+
 ## [0.1.0] - 2026-12-07
 
 First public version. For macOS 14 or later, on Apple Silicon.
