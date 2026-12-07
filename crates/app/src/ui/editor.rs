@@ -4,17 +4,16 @@
 use std::error::Error;
 
 use mirilla_core::render::render_editor;
-use mirilla_core::selection::{
-    EditMode, HANDLE_GRAB, Handle, Hit, Selection, SelectionInput, SelectionOutcome,
-};
+use mirilla_core::selection::{EditMode, HANDLE_GRAB, Selection, SelectionInput, SelectionOutcome};
 use mirilla_core::{DisplayInfo, Point, Rect, ShareConfig};
 use winit::dpi::{LogicalPosition, LogicalSize};
-use winit::event::{ElementState, KeyEvent, MouseButton, WindowEvent};
+use winit::event::{ElementState, KeyEvent, WindowEvent};
 use winit::event_loop::ActiveEventLoop;
 use winit::keyboard::{Key, NamedKey};
-use winit::window::{CursorIcon, Window, WindowId, WindowLevel};
+use winit::window::{Window, WindowId, WindowLevel};
 
 use super::pixel_window::PixelWindow;
+use super::pointer::{cursor_for, selection_input};
 use crate::platform;
 
 pub enum EditorEvent {
@@ -114,20 +113,10 @@ impl Editor {
     }
 
     pub fn handle(&mut self, event: &WindowEvent) -> EditorEvent {
+        let origin = Point::new(self.frame.x, self.frame.y);
+        let pointer = selection_input(event, &mut self.cursor, self.win.scale(), origin);
         let input = match event {
-            WindowEvent::CursorMoved { position, .. } => {
-                let p = position.to_logical::<f64>(self.win.scale());
-                self.cursor = Point::new(self.frame.x + p.x, self.frame.y + p.y);
-                Some(SelectionInput::Move(self.cursor))
-            }
-            WindowEvent::MouseInput {
-                state,
-                button: MouseButton::Left,
-                ..
-            } => Some(match state {
-                ElementState::Pressed => SelectionInput::Press(self.cursor),
-                ElementState::Released => SelectionInput::Release(self.cursor),
-            }),
+            _ if pointer.is_some() => pointer,
             WindowEvent::KeyboardInput {
                 event:
                     KeyEvent {
@@ -191,16 +180,5 @@ impl Editor {
         self.win.draw(|buf, w, h| {
             render_editor(buf, w, h, region, &handles, accent, scale, radius);
         });
-    }
-}
-
-fn cursor_for(mode: EditMode, hit: Hit) -> CursorIcon {
-    match (mode, hit) {
-        (EditMode::Move, Hit::Inside) => CursorIcon::Move,
-        (_, Hit::Handle(Handle::N | Handle::S)) => CursorIcon::NsResize,
-        (_, Hit::Handle(Handle::E | Handle::W)) => CursorIcon::EwResize,
-        (_, Hit::Handle(Handle::NE | Handle::SW)) => CursorIcon::NeswResize,
-        (_, Hit::Handle(Handle::NW | Handle::SE)) => CursorIcon::NwseResize,
-        _ => CursorIcon::Default,
     }
 }

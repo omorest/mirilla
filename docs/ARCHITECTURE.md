@@ -11,6 +11,7 @@ crates/
 │   ├── geometry.rs    Rect, points↔pixels (Retina), letterboxing, window placement, border
 │   ├── selection.rs   editable rectangle: move, resize, redraw, confirm
 │   ├── toolbar.rs     floating menu: state, layout, hit-testing, placement
+│   ├── session.rs     while sharing: active tool, region, when the capture follows (inputs → effects)
 │   ├── annotate.rs    drawings: strokes, undo, clear, fading, rasterising (tiny-skia)
 │   ├── frame.rs       BGRA frames + LatestFrame (capture → UI mailbox, 1-frame latency)
 │   ├── render.rs      software rendering (overlay, menu, scaling)
@@ -26,7 +27,7 @@ crates/
     └── assets/icon/   app icon: Mirilla.icon (light and dark, macOS 26+) and Mirilla.icns (macOS 14–15)
 ```
 
-**The rule:** `core` never imports anything OS-specific, and the app only talks to `dyn ScreenCapturer`. Logic that can be tested without a window (geometry, hit-testing, state machines, rendering into buffers) belongs in `core`, with tests.
+**The rule:** `core` never imports anything OS-specific, and the app only talks to `dyn ScreenCapturer`. Decisions live in `core` too: while sharing, the windows turn what the user does into inputs for `session.rs` and carry out the effects it returns, without keeping state of their own. Logic that can be tested without a window (geometry, hit-testing, state machines, rendering into buffers) belongs in `core`, with tests.
 
 ## The shared window
 
