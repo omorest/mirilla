@@ -1,7 +1,13 @@
-# Mirilla - Share part of your screen
+<p align="center">
+  <img src="crates/app/assets/icon/icon-light.svg" width="128" height="128" alt="Mirilla icon">
+</p>
 
-[![CI](https://github.com/omorest/mirilla/actions/workflows/ci.yml/badge.svg)](https://github.com/omorest/mirilla/actions/workflows/ci.yml)
-[![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+<h1 align="center">Mirilla - Share part of your screen</h1>
+
+<p align="center">
+  <a href="https://github.com/omorest/mirilla/actions/workflows/ci.yml"><img src="https://github.com/omorest/mirilla/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg" alt="License: GPL v3+"></a>
+</p>
 
 Share just a region of your screen in any video call app (Google Meet, Microsoft Teams, Zoom, Slack…). Native, fast and open source.
 
