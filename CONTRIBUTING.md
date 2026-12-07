@@ -51,7 +51,7 @@ The main rule: **`core` never depends on anything OS-specific.** Logic that can 
 
 1. Fork the repository and create a branch (`feat/snap-to-window`, `fix/menu-offscreen`…).
 2. Keep PRs focused: one change per PR is easier to review.
-3. Before pushing, run `make check` (and `make format` if it complains about formatting). CI runs on Linux, which doesn't build the macOS-specific code, so this local run is what covers it.
+3. Before pushing, run `make check` (and `make format` if it complains about formatting). CI runs the same on Linux and macOS, but it can't open windows or record the screen, so try your change in the app too.
 4. Add tests for new logic in `core`, and update the [CHANGELOG](CHANGELOG.md) under **Unreleased** if users will notice the change.
 5. For UI changes, include a screenshot or short recording in the PR.
 

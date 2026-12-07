@@ -26,7 +26,7 @@ Never run `make build-release-installer` (or `scripts/build-release-installer.sh
 
 ## Verifying a change
 
-- CI runs on Linux and does not compile the macOS-specific code. `make check` on a Mac is what covers it.
+- CI compiles and tests on Linux and macOS, but it can't open windows or record the screen. Run `make check` on a Mac before pushing.
 - Tests don't cover windows, dialogs or screen capture. If a change affects what the user sees, say plainly that it needs to be tried by hand; don't report it as verified.
 - Try changes with **Mirilla Dev** (`make build-dev-app`), never with a locally built "Mirilla". macOS ties the screen recording permission to the bundle identifier and the code signature, so changing either makes the permission stop working while still showing as granted. Don't change the bundle identifiers or the signing rules in `scripts/build-app.sh`.
 
