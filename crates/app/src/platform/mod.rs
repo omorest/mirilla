@@ -11,6 +11,7 @@
 //! - `PERMISSION_HINT`: how to grant screen-capture permission.
 //! - `os_prompts_for_permission`: ask the OS for the permission; is its own prompt showing?
 //! - `show_error`: native error dialog (the app may have no terminal).
+//! - `show_warning`: native warning that doesn't block, for problems while sharing.
 //!
 //! Adding Windows or Linux = add `windows.rs` / `linux.rs` with these functions and a
 //! `mirilla-platform-*` crate implementing `ScreenCapturer`. Nothing else changes.

@@ -71,3 +71,5 @@ pub fn os_prompts_for_permission() -> bool {
 }
 
 pub fn show_error(_title: &str, _message: &str, _permission: bool) {}
+
+pub fn show_warning(_title: &str, _message: &str) {}
