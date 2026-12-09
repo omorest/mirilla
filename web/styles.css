@@ -87,6 +87,9 @@ kbd { font: 500 .8em var(--mono); padding: .1em .45em; border: 1px solid var(--l
 .top nav a:hover { color: var(--ink); }
 .btn { display: inline-flex; align-items: center; gap: .55em; padding: .8em 1.25em; border-radius: 12px; background: var(--btn); color: var(--btn-ink); font-weight: 600; text-decoration: none; }
 .btn:hover { filter: brightness(1.1); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 28%, transparent); }
+.btn.ghost:hover { filter: none; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.btn.ghost .icon { color: var(--accent); }
 .btn.small { padding: .5em .95em; font-size: .93rem; border-radius: 10px; }
 .link { font-weight: 600; text-underline-offset: 4px; }
 
@@ -217,5 +220,5 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
   html { scroll-behavior: auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .btn, .top nav a { transition: filter .15s, color .15s; }
+  .btn, .top nav a { transition: filter .15s, color .15s, box-shadow .15s; }
 }
