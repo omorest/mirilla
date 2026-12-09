@@ -20,10 +20,12 @@
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
     <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="m15 19-3 3-3-3"/><path d="m19 9 3 3-3 3"/><path d="M2 12h20"/><path d="m5 9-3 3 3 3"/><path d="m9 5 3-3 3 3"/></symbol>
     <symbol id="i-resize" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></symbol>
   </svg>
 
@@ -40,7 +42,10 @@
       </svg>
       <span>Mirilla</span>
     </a>
-    <nav aria-label="Project">
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#tools">Tools</a>
+      <a href="#install">Install</a>
       <a href="https://github.com/omorest/mirilla">GitHub</a>
     </nav>
     <a class="btn small" href="https://github.com/omorest/mirilla/releases/latest">Download</a>
@@ -64,7 +69,7 @@
 
       <div class="stage">
         <div class="pane">
-          <div class="pane-label"><span>Your screen</span></div>
+          <div class="pane-label"><span>Your screen</span><span>1440 × 900</span></div>
           <div class="screen" id="screen">
             <div class="scene-box" id="sceneBox">
               <div class="scene">
@@ -87,6 +92,16 @@
                     <p class="bubble">Is the surprise for Ana still on for Friday?</p>
                     <p class="bubble me">Yes. Not a word in the meeting.</p>
                     <p class="bubble">Cake is ordered.</p>
+                  </div>
+                </div>
+                <div class="win w-notes">
+                  <div class="win-bar"><i></i><i></i><i></i><span>Notes</span></div>
+                  <div class="win-body">
+                    <p class="note-title">Private</p>
+                    <ul>
+                      <li>Ask for a raise in January</li>
+                      <li>Dentist, Thursday 17:00</li>
+                    </ul>
                   </div>
                 </div>
               </div>
@@ -113,68 +128,126 @@
           </div>
         </div>
 
-        <p class="hint">Drag the rectangle. The call only gets what is inside.</p>
+        <p class="hint">Try it: drag the violet rectangle or its corners. The call only receives what is inside.</p>
       </div>
+    </div>
+
+    <div class="band">
+      <dl class="wrap word">
+        <dt>mi·ri·lla <small>mee-REE-yah · noun, Spanish</small></dt>
+        <dd>The peephole in a door: you only see a small part of what's on the other side.</dd>
+      </dl>
     </div>
 
     <section class="band" id="how">
       <div class="wrap">
-        <h2 class="title">How it works</h2>
+        <div class="head">
+          <p class="eyebrow">How it works</p>
+          <h2>Three steps, and your call app needs nothing new</h2>
+        </div>
         <ol class="steps">
           <li>
             <h3>Pick a region</h3>
-            <p>Open Mirilla, place the rectangle and press <kbd>Enter</kbd>.</p>
+            <p>Open Mirilla. Your screen freezes and dims, and a rectangle appears where you left it last time. Move it, resize it or draw a new one, then press <kbd>Enter</kbd>.</p>
           </li>
           <li>
             <h3>Share the Mirilla window</h3>
-            <p>In your call, choose “Mirilla — share this window”.</p>
+            <p>In your call, share the window called “Mirilla — share this window”. It sits just off the edge of your screen, so it never gets in your way.</p>
           </li>
           <li>
             <h3>Carry on working</h3>
-            <p>Move, resize or draw over the region. The call is never interrupted.</p>
+            <p>A violet border marks what the call can see. Move or resize the region whenever you want: the call is never interrupted.</p>
           </li>
         </ol>
       </div>
     </section>
 
+    <section class="band" id="tools">
+      <div class="wrap tools">
+        <div class="head">
+          <p class="eyebrow">While you share</p>
+          <h2>One small menu next to the region</h2>
+          <p class="muted">It floats by the top-right corner. Click a tool again, or press <kbd>Enter</kbd> or <kbd>Esc</kbd>, to leave it.</p>
+          <div class="menu-demo" aria-hidden="true">
+            <span class="dots"><svg class="icon"><use href="#i-dots"/></svg></span>
+            <div class="bar">
+              <span class="on"><svg class="icon"><use href="#i-pencil"/></svg></span>
+              <span><svg class="icon"><use href="#i-timer"/></svg></span>
+              <span><svg class="icon"><use href="#i-trash"/></svg></span>
+              <span><svg class="icon"><use href="#i-move"/></svg></span>
+              <span><svg class="icon"><use href="#i-resize"/></svg></span>
+              <span><svg class="icon"><use href="#i-x"/></svg></span>
+            </div>
+          </div>
+        </div>
+        <dl class="tool-list">
+          <div><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg><dt>Draw</dt><dd>Draw over the region. Everyone in the call sees it. <kbd>⌘Z</kbd> undoes.</dd></div>
+          <div><svg class="icon" aria-hidden="true"><use href="#i-timer"/></svg><dt>Fading or fixed</dt><dd>Strokes fade out after 10 seconds, or stay until you clear them.</dd></div>
+          <div><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><dt>Clear</dt><dd>Erase all drawings.</dd></div>
+          <div><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg><dt>Move</dt><dd>Drag the region somewhere else.</dd></div>
+          <div><svg class="icon" aria-hidden="true"><use href="#i-resize"/></svg><dt>Resize</dt><dd>Drag its edges or corners.</dd></div>
+          <div><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><dt>Stop</dt><dd>Stop sharing and quit.</dd></div>
+        </dl>
+      </div>
+    </section>
+
     <section class="band">
       <div class="wrap">
-        <h2 class="title">See it in a call</h2>
-        <img class="shot" src="img/demo.gif" width="1200" height="502" loading="lazy" alt="Mirilla in a Google Meet call: picking a region of the screen, sharing it, drawing over it, then moving and resizing it while the call follows">
-        <ul class="tool-row" aria-label="Tools in the menu next to the region">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg>Draw</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Clear</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg>Move</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-resize"/></svg>Resize</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Stop</li>
-        </ul>
+        <div class="head">
+          <p class="eyebrow">In a real call</p>
+          <h2>Mirilla in Google Meet</h2>
+        </div>
+        <figure class="shot">
+          <img src="img/demo.gif" width="1200" height="502" loading="lazy" alt="Mirilla in a Google Meet call: picking a region of the screen, sharing it, drawing over it, then moving and resizing it while the call follows">
+          <figcaption>Picking a region, sharing it, drawing over it, then moving and resizing it while the call follows.</figcaption>
+        </figure>
       </div>
     </section>
 
     <section class="band">
       <div class="wrap trio">
         <div>
-          <h3>Light</h3>
-          <p>About 1% CPU while you share.</p>
+          <h3>Light on your Mac</h3>
+          <p>Frames go from the screen straight to the shared window without being copied. About 1% CPU while you share.</p>
         </div>
         <div>
           <h3>Sharp</h3>
-          <p>Full Retina resolution, so small text stays readable.</p>
+          <p>The region is shared at its full Retina resolution, so small text stays readable on the other side.</p>
         </div>
         <div>
           <h3>Private</h3>
-          <p>No network access, no telemetry, nothing saved.</p>
+          <p>No network access and no telemetry. Mirilla never saves what it captures. <a class="link" href="https://github.com/omorest/mirilla/blob/main/PRIVACY.md">Read the details</a></p>
         </div>
       </div>
     </section>
 
     <section class="band" id="install">
-      <div class="wrap get">
-        <h2>Get Mirilla</h2>
-        <p class="muted">Free and open source. For macOS 14 or later, on Macs with Apple Silicon.</p>
-        <div class="cta">
-          <a class="btn" href="https://github.com/omorest/mirilla/releases/latest"><svg class="icon"><use href="#i-down"/></svg>Download for macOS</a>
-          <a class="link" href="https://github.com/omorest/mirilla">View the code</a>
+      <div class="wrap install">
+        <div class="install-card">
+          <div class="head" style="margin-bottom:0">
+            <p class="eyebrow">Install</p>
+            <h2>Get Mirilla</h2>
+            <p class="muted">For macOS 14 or later, on Macs with Apple Silicon.</p>
+          </div>
+          <ol>
+            <li>Download the latest .dmg.</li>
+            <li>Open it and drag Mirilla to Applications.</li>
+            <li>Open Mirilla and allow screen recording when macOS asks, then open it again.</li>
+          </ol>
+          <div class="cta">
+            <a class="btn" href="https://github.com/omorest/mirilla/releases/latest"><svg class="icon"><use href="#i-down"/></svg>Download for macOS</a>
+            <a class="link" href="https://github.com/omorest/mirilla#building-from-source">Build from source</a>
+          </div>
+        </div>
+        <div class="next">
+          <p class="eyebrow">Coming next</p>
+          <ul>
+            <li>Multiple monitors (today, the main display)</li>
+            <li>Menu bar icon and global shortcut</li>
+            <li>Keep notifications out of what you share</li>
+            <li>Intel Macs</li>
+            <li>Windows and Linux</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -182,10 +255,12 @@
 
   <footer>
     <div class="wrap">
-      <p><i>Mirilla</i> is Spanish for the peephole in a door. Made by <a href="https://github.com/omorest">Oscar Moreira</a>.</p>
+      <p>Made by <a href="https://github.com/omorest">Oscar Moreira</a>. Free software under GPL-3.0-or-later. Icons by <a href="https://lucide.dev">Lucide</a>.</p>
       <nav aria-label="Project links">
         <a href="https://github.com/omorest/mirilla">GitHub</a>
+        <a href="https://github.com/omorest/mirilla/blob/main/CHANGELOG.md">Changelog</a>
         <a href="https://github.com/omorest/mirilla/blob/main/PRIVACY.md">Privacy</a>
+        <a href="https://github.com/omorest/mirilla/blob/main/CONTRIBUTING.md">Contributing</a>
       </nav>
     </div>
   </footer>
