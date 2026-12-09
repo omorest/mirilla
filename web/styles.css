@@ -82,7 +82,10 @@ kbd { font: 500 .8em var(--mono); padding: .1em .45em; border: 1px solid var(--l
 .top { display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; padding-block: 20px; }
 .brand { display: flex; align-items: center; gap: 10px; font: 700 1.2rem var(--display); text-decoration: none; margin-right: auto; }
 .brand svg { width: 34px; height: 34px; }
-.top nav { display: flex; gap: 22px; flex-wrap: wrap; font-size: .93rem; }
+.top nav { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; font-size: .93rem; }
+.gh { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--muted); }
+.gh:hover { color: var(--ink); }
+.gh svg { width: 22px; height: 22px; fill: currentColor; }
 .top nav a { text-decoration: none; color: var(--muted); }
 .top nav a:hover { color: var(--ink); }
 .btn { display: inline-flex; align-items: center; gap: .55em; padding: .8em 1.25em; border-radius: 12px; background: var(--btn); color: var(--btn-ink); font-weight: 600; text-decoration: none; }
@@ -220,5 +223,5 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
   html { scroll-behavior: auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .btn, .top nav a { transition: filter .15s, color .15s, box-shadow .15s; }
+  .btn, .gh, .top nav a { transition: filter .15s, color .15s, box-shadow .15s; }
 }
