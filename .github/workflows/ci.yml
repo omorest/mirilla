@@ -15,20 +15,46 @@ env:
   RUSTFLAGS: -D warnings
 
 jobs:
+  # A change that only touches web/ has nothing for the jobs below to check. They still
+  # start and skip their steps, rather than being skipped whole or filtered out with
+  # paths-ignore, because main requires their checks: a job that never runs (or a skipped
+  # matrix job, which reports no per-OS names) would leave them pending forever.
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: scripts/ci-code-changed.sh >> "$GITHUB_OUTPUT"
+
   fmt:
     name: Format
+    needs: changes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        if: needs.changes.outputs.code == 'true'
       - run: rustup toolchain install # from rust-toolchain.toml
+        if: needs.changes.outputs.code == 'true'
       - run: cargo fmt --all --check
+        if: needs.changes.outputs.code == 'true'
 
   # Linux builds the app with platform/unsupported.rs; macOS builds the real thing
   # (platform/macos). Neither can open windows or record the screen, so this checks that
   # the code compiles and the tests pass, not that the app works.
   check:
     name: Clippy and tests (${{ matrix.name }})
-    runs-on: ${{ matrix.os }}
+    needs: changes
+    # With nothing to check, don't spend a macOS runner on skipping steps.
+    runs-on: ${{ needs.changes.outputs.code == 'true' && matrix.os || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -39,14 +65,22 @@ jobs:
             os: macos-latest
     steps:
       - uses: actions/checkout@v7
+        if: needs.changes.outputs.code == 'true'
       - run: rustup toolchain install # from rust-toolchain.toml
+        if: needs.changes.outputs.code == 'true'
       - uses: Swatinem/rust-cache@v2
+        if: needs.changes.outputs.code == 'true'
       - run: cargo clippy --workspace --all-targets
+        if: needs.changes.outputs.code == 'true'
       - run: cargo test --workspace
+        if: needs.changes.outputs.code == 'true'
 
   deny:
     name: Licenses and advisories
+    needs: changes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        if: needs.changes.outputs.code == 'true'
       - uses: EmbarkStudios/cargo-deny-action@v2
+        if: needs.changes.outputs.code == 'true'
