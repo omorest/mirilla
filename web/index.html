@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mirilla — Share part of your screen</title>
+  <meta name="description" content="Share just a region of your screen in Google Meet, Microsoft Teams, Zoom or Slack. A native macOS app, fast and open source.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6F4FE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13111C" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Mirilla">
+  <meta property="og:description" content="Share just a region of your screen in Google Meet, Microsoft Teams, Zoom or Slack. A native macOS app, fast and open source.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/BricolageGrotesque-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/InstrumentSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="m15 19-3 3-3-3"/><path d="m19 9 3 3-3 3"/><path d="M2 12h20"/><path d="m5 9-3 3 3 3"/><path d="m9 5 3-3 3 3"/></symbol>
+    <symbol id="i-resize" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></symbol>
+  </svg>
+
+  <header class="wrap top">
+    <a class="brand" href="#top" aria-label="Mirilla">
+      <svg viewBox="100 100 824 824" aria-hidden="true">
+        <defs>
+          <linearGradient id="vio" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+          <linearGradient id="lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDD6FE"/></linearGradient>
+        </defs>
+        <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#lit)"/>
+        <rect x="212" y="272" width="600" height="480" rx="76" fill="#8B5CF6" fill-opacity="0.22"/>
+        <rect x="446" y="446" width="306" height="246" rx="50" fill="url(#vio)"/>
+      </svg>
+      <span>Mirilla</span>
+    </a>
+    <nav aria-label="Project">
+      <a href="https://github.com/omorest/mirilla">GitHub</a>
+    </nav>
+    <a class="btn small" href="https://github.com/omorest/mirilla/releases/latest">Download</a>
+  </header>
+
+  <main id="top">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <h1>Share <em>one part</em> of your screen. Keep the rest to yourself.</h1>
+        <p class="lead">Mirilla shares just a region of your screen in Google Meet, Microsoft Teams, Zoom or Slack. Native, fast and open source.</p>
+        <div class="cta">
+          <a class="btn" href="https://github.com/omorest/mirilla/releases/latest"><svg class="icon"><use href="#i-down"/></svg>Download for macOS</a>
+          <a class="link" href="https://github.com/omorest/mirilla">View the code</a>
+        </div>
+        <ul class="facts">
+          <li>Version 0.2.0</li>
+          <li>macOS 14+ on Apple Silicon</li>
+          <li>Free, GPL-3.0</li>
+        </ul>
+      </div>
+
+      <div class="stage">
+        <div class="pane">
+          <div class="pane-label"><span>Your screen</span></div>
+          <div class="screen" id="screen">
+            <div class="scene-box" id="sceneBox">
+              <div class="scene">
+                <div class="menubar"><b>Slides</b><span>File</span><span>Edit</span><span>View</span><span>Wed 9 Dec 10:42</span></div>
+                <div class="win w-slides">
+                  <div class="win-bar"><i></i><i></i><i></i><span>Launch plan</span></div>
+                  <div class="win-body">
+                    <p class="slide-title">Q1 launch plan</p>
+                    <p class="slide-sub">Where we are, week 6 of 12</p>
+                    <ul class="plan">
+                      <li>Design <span style="width:92%"></span></li>
+                      <li>Build <span style="width:64%"></span></li>
+                      <li>Beta <span style="width:30%"></span></li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="win w-chat">
+                  <div class="win-bar"><i></i><i></i><i></i><span>Messages · Leo</span></div>
+                  <div class="win-body">
+                    <p class="bubble">Is the surprise for Ana still on for Friday?</p>
+                    <p class="bubble me">Yes. Not a word in the meeting.</p>
+                    <p class="bubble">Cake is ordered.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="region" id="region" tabindex="0" role="group" aria-label="Shared region. Arrow keys move it, Shift plus arrow keys resize it.">
+              <span class="handle nw" data-h="nw"></span>
+              <span class="handle ne" data-h="ne"></span>
+              <span class="handle sw" data-h="sw"></span>
+              <span class="handle se" data-h="se"></span>
+              <span class="region-size" id="regionSize">749 × 576</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-label"><span>What the call sees</span></div>
+          <div class="call">
+            <div class="call-top"><span class="live"></span><span>Weekly sync</span><span>4 people</span></div>
+            <div class="call-stage" id="callStage"><div class="call-view" id="callView" aria-hidden="true"></div></div>
+            <div class="call-bottom">
+              <ul class="people" aria-hidden="true"><li>You</li><li>AN</li><li>LE</li><li>MK</li></ul>
+              <p>Presenting <strong>Mirilla — share this window</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <p class="hint">Drag the rectangle. The call only gets what is inside.</p>
+      </div>
+    </div>
+
+    <section class="band" id="how">
+      <div class="wrap">
+        <h2 class="title">How it works</h2>
+        <ol class="steps">
+          <li>
+            <h3>Pick a region</h3>
+            <p>Open Mirilla, place the rectangle and press <kbd>Enter</kbd>.</p>
+          </li>
+          <li>
+            <h3>Share the Mirilla window</h3>
+            <p>In your call, choose “Mirilla — share this window”.</p>
+          </li>
+          <li>
+            <h3>Carry on working</h3>
+            <p>Move, resize or draw over the region. The call is never interrupted.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2 class="title">See it in a call</h2>
+        <img class="shot" src="img/demo.gif" width="1200" height="502" loading="lazy" alt="Mirilla in a Google Meet call: picking a region of the screen, sharing it, drawing over it, then moving and resizing it while the call follows">
+        <ul class="tool-row" aria-label="Tools in the menu next to the region">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg>Draw</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Clear</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg>Move</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-resize"/></svg>Resize</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Stop</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap trio">
+        <div>
+          <h3>Light</h3>
+          <p>About 1% CPU while you share.</p>
+        </div>
+        <div>
+          <h3>Sharp</h3>
+          <p>Full Retina resolution, so small text stays readable.</p>
+        </div>
+        <div>
+          <h3>Private</h3>
+          <p>No network access, no telemetry, nothing saved.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="install">
+      <div class="wrap get">
+        <h2>Get Mirilla</h2>
+        <p class="muted">Free and open source. For macOS 14 or later, on Macs with Apple Silicon.</p>
+        <div class="cta">
+          <a class="btn" href="https://github.com/omorest/mirilla/releases/latest"><svg class="icon"><use href="#i-down"/></svg>Download for macOS</a>
+          <a class="link" href="https://github.com/omorest/mirilla">View the code</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><i>Mirilla</i> is Spanish for the peephole in a door. Made by <a href="https://github.com/omorest">Oscar Moreira</a>.</p>
+      <nav aria-label="Project links">
+        <a href="https://github.com/omorest/mirilla">GitHub</a>
+        <a href="https://github.com/omorest/mirilla/blob/main/PRIVACY.md">Privacy</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
