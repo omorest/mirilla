@@ -70,6 +70,7 @@ Run `make` to see the other commands. [CONTRIBUTING.md](CONTRIBUTING.md) explain
 - [ ] Keep notifications out of what you share
 - [ ] Intel Macs
 - [ ] Windows and Linux
+- [ ] Show options to share a part of the screen (left, right, top, bottom..)
 
 ## Contributing
 
