@@ -1,0 +1,4 @@
+[env]
+# Must match MIN_MACOS in scripts/build-app.sh. On Intel, a lower target makes the binary
+# fail at launch because it can't find the Swift runtime that screencapturekit links.
+MACOSX_DEPLOYMENT_TARGET = "14.0"

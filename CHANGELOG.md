@@ -6,6 +6,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- Mirilla also runs on Intel Macs: the app is now universal.
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
