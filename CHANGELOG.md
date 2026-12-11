@@ -6,6 +6,10 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- Experimental Windows support (Windows 10 version 2004 or later), distributed as a `.zip` that isn't code-signed. It captures with Windows Graphics Capture and copies only the region's pixels to the CPU (no zero-copy path yet).
+
 ## [0.2.0] - 2026-12-07
 
 ### Added

@@ -28,7 +28,7 @@ lint: ## Check formatting and run clippy, as CI does
 
 check: lint test ## Everything to run before opening a pull request
 
-check-capture: ## macOS only: check that screen capture works, without any UI
+check-capture: ## macOS and Windows: check that screen capture works, without any UI
 	cargo run -p mirilla --example probe
 
 render-ui-preview: ## Draw the UI to target/ui-preview.png

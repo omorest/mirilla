@@ -1,6 +1,8 @@
 //! Mirilla: share only a region of your screen in any video-call app.
 
 #![forbid(unsafe_code)]
+// A Windows release build opens no console window.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 use mirilla_core::ShareConfig;
 use mirilla_core::flow::ExitReport;

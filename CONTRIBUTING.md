@@ -26,6 +26,8 @@ Everything is done through `make`. Run `make` on its own to list the commands:
 | `make render-ui-preview` | Draw the UI (menu, selection, a sample drawing) to `target/ui-preview.png`. |
 | `make build-dev-app` | Build "Mirilla Dev.app", to try your changes as a real app. |
 
+On Windows you need the MSVC build tools (they come with Visual Studio or its Build Tools). `make` isn't there by default, so use the `cargo` command behind each target in the [Makefile](Makefile), for example `cargo run --release`.
+
 The first time you use `make run`, macOS asks for the screen recording permission for the app you ran it from (Terminal, iTerm, VS Code…): turn that app on in **System Settings → Privacy & Security → Screen & System Audio Recording** and restart it.
 
 ### Trying your changes as a real app
@@ -41,6 +43,7 @@ crates/core/                     what Mirilla does: selection, menu, drawing, th
 crates/app/                      the windows and the event loop (winit + softbuffer)
 crates/app/src/platform/         the only place that knows which OS it runs on
 crates/app/src/platform/macos/   everything that talks to macOS (capture, dialogs, permission)
+crates/app/src/platform/windows/ everything that talks to Windows (capture, dialogs, window tweaks)
 ```
 
 The main rule: **`core` never depends on anything OS-specific.** Logic that can be tested without a window belongs in `core`, with tests.
@@ -51,7 +54,7 @@ The main rule: **`core` never depends on anything OS-specific.** Logic that can 
 
 1. Fork the repository and create a branch (`feat/snap-to-window`, `fix/menu-offscreen`…).
 2. Keep PRs focused: one change per PR is easier to review.
-3. Before pushing, run `make check` (and `make format` if it complains about formatting). CI runs the same on Linux and macOS, but it can't open windows or record the screen, so try your change in the app too.
+3. Before pushing, run `make check` (and `make format` if it complains about formatting). CI runs the same on Linux, macOS and Windows, but it can't open windows or record the screen, so try your change in the app too.
 4. Add tests for new logic in `core`, and update the [CHANGELOG](CHANGELOG.md) under **Unreleased** if users will notice the change.
 5. For UI changes, include a screenshot or short recording in the PR.
 
