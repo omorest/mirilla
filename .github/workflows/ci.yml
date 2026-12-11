@@ -23,9 +23,9 @@ jobs:
       - run: rustup toolchain install # from rust-toolchain.toml
       - run: cargo fmt --all --check
 
-  # Linux builds the app with platform/unsupported.rs; macOS builds the real thing
-  # (platform/macos). Neither can open windows or record the screen, so this checks that
-  # the code compiles and the tests pass, not that the app works.
+  # Linux builds the app with platform/unsupported.rs; macOS and Windows build the real thing
+  # (platform/macos, platform/windows). None can open windows or record the screen, so this
+  # checks that the code compiles and the tests pass, not that the app works.
   check:
     name: Clippy and tests (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
@@ -37,6 +37,8 @@ jobs:
             os: ubuntu-latest
           - name: macOS
             os: macos-latest
+          - name: Windows
+            os: windows-latest
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install # from rust-toolchain.toml

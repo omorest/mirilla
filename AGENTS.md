@@ -17,8 +17,8 @@ Never run `make build-release-installer` (or `scripts/build-release-installer.sh
 
 ## Rules of the codebase
 
-- **`crates/core` has no operating-system dependencies.** Anything OS-specific goes in `crates/app/src/platform/`, the only place that knows which OS it runs on; all macOS code is in `platform/macos/`. A function added to `platform/macos/mod.rs` also needs its counterpart in `platform/unsupported.rs`.
-- **`unsafe` is only allowed in `crates/app/src/platform/macos/`.** The rest of the app denies it and `core` forbids it.
+- **`crates/core` has no operating-system dependencies.** Anything OS-specific goes in `crates/app/src/platform/`, the only place that knows which OS it runs on; all macOS code is in `platform/macos/` and all Windows code in `platform/windows/`. A function added to `platform/macos/mod.rs` also needs its counterpart in `platform/windows/mod.rs` and `platform/unsupported.rs`.
+- **`unsafe` is only allowed in `crates/app/src/platform/macos/` and `crates/app/src/platform/windows/`.** The rest of the app denies it and `core` forbids it.
 - Logic that can be tested without a window belongs in `core`, with tests.
 - Every `unsafe` block gets a `// SAFETY:` comment. Comments explain *why*, not *what*.
 - Everything in the repository is in English: code, comments, docs and commit messages.
@@ -26,7 +26,7 @@ Never run `make build-release-installer` (or `scripts/build-release-installer.sh
 
 ## Verifying a change
 
-- CI compiles and tests on Linux and macOS, but it can't open windows or record the screen. Run `make check` on a Mac before pushing.
+- CI compiles and tests on Linux, macOS and Windows, but it can't open windows or record the screen. Run `make check` on a Mac before pushing; for Windows changes, also try the app on a Windows PC.
 - Tests don't cover windows, dialogs or screen capture. If a change affects what the user sees, say plainly that it needs to be tried by hand; don't report it as verified.
 - Try changes with **Mirilla Dev** (`make build-dev-app`), never with a locally built "Mirilla". macOS ties the screen recording permission to the bundle identifier and the code signature, so changing either makes the permission stop working while still showing as granted. Don't change the bundle identifiers or the signing rules in `scripts/build-app.sh`.
 

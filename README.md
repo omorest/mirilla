@@ -19,11 +19,22 @@ Share just a region of your screen in any video call app (Google Meet, Microsoft
 
 ## Install
 
+### macOS
+
 Mirilla runs on **macOS 14 or later**, on Macs with **Apple Silicon**.
 
 1. Download the latest `.dmg` from the [releases page](https://github.com/omorest/mirilla/releases/latest).
 2. Open it and drag **Mirilla** to **Applications**.
 3. Open Mirilla. The first time, macOS asks for the screen recording permission: turn Mirilla on in **System Settings → Privacy & Security → Screen & System Audio Recording**, then open it again.
+
+### Windows (experimental)
+
+Mirilla runs on **Windows 10 (version 2004) or later** and **Windows 11**, 64-bit.
+
+1. Download `Mirilla-<version>-windows-x64.zip` from the [releases page](https://github.com/omorest/mirilla/releases/latest) and extract it.
+2. Open **Mirilla.exe**. There is nothing to install and no permission to grant.
+
+The Windows app isn't code-signed, so the first time you open it **Windows SmartScreen** shows "Windows protected your PC". Click **More info**, then **Run anyway**. Windows remembers the choice for that file.
 
 ## How to use it
 
@@ -37,7 +48,7 @@ Mirilla runs on **macOS 14 or later**, on Macs with **Apple Silicon**.
 
    | Tool | What it does |
    |---|---|
-   | ✏️ Draw | Draw over the region. **Everyone in the call sees it.** `⌘Z` undoes. |
+   | ✏️ Draw | Draw over the region. **Everyone in the call sees it.** `⌘Z` (`Ctrl+Z` on Windows) undoes. |
    | ⏱ / 📌 Fading / Fixed | Strokes fade out after 10 seconds, or stay until you clear them. |
    | 🗑 Clear | Erase all drawings. |
    | ✥ Move | Drag the region somewhere else. |
@@ -48,15 +59,17 @@ Mirilla runs on **macOS 14 or later**, on Macs with **Apple Silicon**.
 
 ## Privacy
 
-Mirilla has no network access and no telemetry, and never saves what it captures: the only things it writes to disk are two small preferences (whether it has asked for the permission, and where your last region was). Details in [PRIVACY.md](PRIVACY.md).
+Mirilla has no network access and no telemetry, and never saves what it captures: the only things it writes to disk are small preferences (on macOS, whether it has asked for the permission; on both systems, where your last region was). Details in [PRIVACY.md](PRIVACY.md).
 
 ## Building from source
 
-You need [Rust](https://rustup.rs) and a Mac with macOS 14 or later.
+You need [Rust](https://rustup.rs) and a Mac with macOS 14 or later, or Windows 10 (2004) or later.
 
 ```sh
 make run
 ```
+
+On Windows without `make`, use `cargo run --release`.
 
 Run `make` to see the other commands. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to work on Mirilla, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) how it is built and why it is fast.
 
@@ -69,7 +82,8 @@ Run `make` to see the other commands. [CONTRIBUTING.md](CONTRIBUTING.md) explain
 - [ ] Menu bar icon and global shortcut
 - [ ] Keep notifications out of what you share
 - [ ] Intel Macs
-- [ ] Windows and Linux
+- [x] Windows (experimental)
+- [ ] Linux
 - [ ] Show options to share a part of the screen (left, right, top, bottom..)
 
 ## Contributing

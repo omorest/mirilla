@@ -25,7 +25,10 @@ crates/
     ├── platform/      the ONLY place that knows which OS we're on
     │   ├── mod.rs         picks one of the two below when compiling
     │   ├── macos/         everything that talks to macOS: capture (ScreenCaptureKit), dialogs,
-    │   │                  permission, window tweaks. The only code allowed to use `unsafe`
+    │   │                  permission, window tweaks
+    │   ├── windows/       everything that talks to Windows: capture (Windows Graphics Capture),
+    │   │                  dialogs, layered windows, keeping our windows out of the capture
+    │   │                  (macos/ and windows/ are the only code allowed to use `unsafe`)
     │   └── unsupported.rs the same functions doing nothing, so the app builds elsewhere
     └── assets/icon/   app icon: Mirilla.icon (light and dark, macOS 26+) and Mirilla.icns (macOS 14–15)
 ```
@@ -69,13 +72,21 @@ For example: `MIRILLA_SHOW_OUTPUT=1 make run`.
 
 macOS ties the screen recording permission to the bundle identifier *and* the code signature. A locally built "Mirilla" would clash with a downloaded one signed by someone else: the permission would show as granted but not be honoured. As separate apps, the two can be installed side by side. The signing rules are described at the top of the script.
 
-## Adding Windows or Linux
+## Windows
 
-1. Add a folder `crates/app/src/platform/windows/` (or `linux/`) next to `macos/`, and select it in [`platform/mod.rs`](../crates/app/src/platform/mod.rs).
-2. In it, implement `mirilla_core::ScreenCapturer`:
-   - Windows: Windows Graphics Capture (e.g. the `windows-capture` crate).
-   - Linux: PipeWire through xdg-desktop-portal (Wayland) or XShm (X11).
+`platform/windows/` follows the same contract with Win32 and WinRT (the `windows` crate):
+
+- **Capture:** Windows Graphics Capture streams the whole monitor as a GPU texture; the region is cropped on the GPU and only its pixels are copied to the CPU (`FrameOutput::Pixels`). There is no zero-copy path yet.
+- **Leaving our windows out:** every window created through `overlay_attributes` or `indicator_attributes` gets the window class `Mirilla.Hidden` and `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`; `set_visible_windows` lifts it for the drawing layer. The shared window isn't marked, so call apps can capture it.
+- **Transparency:** softbuffer can't draw alpha on Windows, so the border and the drawing layer are layered windows updated with `UpdateLayeredWindow`, and the editor uses whole-window alpha. winit rewrites the extended style when a flag changes, so a window subclass keeps `WS_EX_LAYERED` on.
+- **No permission:** Windows doesn't ask for one, so `PERMISSION_HINT` is empty.
+- **Distribution:** [`release-windows.yml`](../.github/workflows/release-windows.yml) builds a `.zip` with `Mirilla.exe` and attaches it to each GitHub release. It is not code-signed.
+
+## Adding Linux
+
+1. Add a folder `crates/app/src/platform/linux/` next to `macos/`, and select it in [`platform/mod.rs`](../crates/app/src/platform/mod.rs).
+2. In it, implement `mirilla_core::ScreenCapturer` with PipeWire through xdg-desktop-portal (Wayland) or XShm (X11).
 3. Provide the same functions as `macos/mod.rs`; the list is at the top of `platform/mod.rs`.
-4. Add its dependencies under `[target.'cfg(target_os = "windows")'.dependencies]` in `crates/app/Cargo.toml`.
+4. Add its dependencies under `[target.'cfg(target_os = "linux")'.dependencies]` in `crates/app/Cargo.toml`.
 
 The UI, selection, rendering and flow stay untouched.
