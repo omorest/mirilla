@@ -24,8 +24,8 @@ jobs:
       - run: cargo fmt --all --check
 
   # Linux builds the app with platform/unsupported.rs; macOS builds the real thing
-  # (platform/macos), on Apple Silicon and on Intel. None can open windows or record the
-  # screen, so this checks that the code compiles and the tests pass, not that the app works.
+  # (platform/macos). Neither can open windows or record the screen, so this checks that
+  # the code compiles and the tests pass, not that the app works.
   check:
     name: Clippy and tests (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
@@ -37,14 +37,19 @@ jobs:
             os: ubuntu-latest
           - name: macOS
             os: macos-latest
-          - name: macOS Intel
-            os: macos-15-intel
     steps:
       - uses: actions/checkout@v7
       - run: rustup toolchain install # from rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
       - run: cargo clippy --workspace --all-targets
       - run: cargo test --workspace
+      # The app is universal. Intel is cross-compiled here, as scripts/build-app.sh does,
+      # because the Intel runners' Xcode is too old for the macOS 26 SDK that
+      # screencapturekit's Metal bridge needs.
+      - if: runner.os == 'macOS'
+        run: |
+          cargo clippy --workspace --all-targets --target x86_64-apple-darwin
+          cargo build -p mirilla --target x86_64-apple-darwin
 
   deny:
     name: Licenses and advisories
