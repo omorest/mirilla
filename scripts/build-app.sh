@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build and sign the Mirilla app for the Mac you run this on. Nothing is sent to Apple.
+# Build and sign the Mirilla app, universal (Apple Silicon and Intel). Nothing is sent to Apple.
 #
 #   scripts/build-app.sh            "Mirilla Dev.app": to try your changes as a real app
 #   scripts/build-app.sh release    "Mirilla.app": the app that gets published
@@ -49,13 +49,23 @@ APP="$TARGET/dist/$APP_NAME.app"
 # `cargo pkgid` prints `…#mirilla@0.1.0` (or `…#0.1.0`): keep what follows the last # or @.
 VERSION=$(cargo pkgid -p mirilla | sed 's/.*[#@]//')
 
-echo "==> Building mirilla $VERSION ($VARIANT)"
-cargo build --release -p mirilla
+# Without this deployment target the Intel binary can't find the Swift runtime that
+# screencapturekit needs and stops at launch.
+export MACOSX_DEPLOYMENT_TARGET=$MIN_MACOS
+
+echo "==> Building mirilla $VERSION ($VARIANT) for Apple Silicon and Intel"
+ARCHES="aarch64-apple-darwin x86_64-apple-darwin"
+BINARIES=
+for ARCH in $ARCHES; do
+    cargo build --release -p mirilla --target "$ARCH"
+    BINARIES="$BINARIES $TARGET/$ARCH/release/mirilla"
+done
 
 echo "==> Assembling $APP"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$TARGET/release/mirilla" "$APP/Contents/MacOS/mirilla"
+# shellcheck disable=SC2086 # one path per architecture
+lipo -create -output "$APP/Contents/MacOS/mirilla" $BINARIES
 # Fixed icon, used by macOS 14 and 15 (and as a fallback).
 cp "$ICONS/Mirilla.icns" "$APP/Contents/Resources/Mirilla.icns"
 

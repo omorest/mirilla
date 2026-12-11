@@ -19,7 +19,7 @@ Share just a region of your screen in any video call app (Google Meet, Microsoft
 
 ## Install
 
-Mirilla runs on **macOS 14 or later**, on Macs with **Apple Silicon**.
+Mirilla runs on **macOS 14 or later**, on Macs with **Apple Silicon** or **Intel**.
 
 1. Download the latest `.dmg` from the [releases page](https://github.com/omorest/mirilla/releases/latest).
 2. Open it and drag **Mirilla** to **Applications**.
@@ -65,10 +65,10 @@ Run `make` to see the other commands. [CONTRIBUTING.md](CONTRIBUTING.md) explain
 - [x] Move or resize the region live from the floating menu
 - [x] Draw over the region (visible in the call), with undo, clear and fading strokes
 - [x] App with its own icon and a signed, notarized installer
+- [x] Intel Macs
 - [ ] Multiple monitors (currently the main display)
 - [ ] Menu bar icon and global shortcut
 - [ ] Keep notifications out of what you share
-- [ ] Intel Macs
 - [ ] Windows and Linux
 - [ ] Show options to share a part of the screen (left, right, top, bottom..)
 

@@ -2,3 +2,5 @@
 [toolchain]
 channel = "1.100"
 components = ["rustfmt", "clippy"]
+# The app is universal: scripts/build-app.sh builds both and joins them.
+targets = ["aarch64-apple-darwin", "x86_64-apple-darwin"]
