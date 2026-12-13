@@ -11,7 +11,7 @@ publish = false
 
 [dependencies]
 raw-window-handle = "0.6"
-resvg = { version = "0.50", default-features = false }
+resvg = { version = "0.51", default-features = false }
 tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
 
 [dev-dependencies]
